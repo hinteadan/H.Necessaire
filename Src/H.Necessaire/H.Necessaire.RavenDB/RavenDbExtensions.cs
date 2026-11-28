@@ -83,7 +83,7 @@ namespace H.Necessaire.RavenDB
             if (measurement is null)
                 return;
 
-            HMeasurement existing = await dbSession.LoadAsync<HMeasurement>(measurement.ID, include => include.IncludeAllCounters().IncludeAllTimeSeries());
+            HMeasurement existing = await dbSession.LoadAsync<HMeasurement>(measurement.ID, include => include.IncludeAllCounters().IncludeAllTimeSeries(measurement.Period?.From, measurement.Period?.To));
 
             if (existing is null)
             {
@@ -210,9 +210,9 @@ namespace H.Necessaire.RavenDB
                 await dbSession.SaveChangesAsync();
         }
 
-        public static async Task<HMeasurement> LoadHMeasurement(this IAsyncDocumentSession dbSession, string id)
+        public static async Task<HMeasurement> LoadHMeasurement(this IAsyncDocumentSession dbSession, string id, DateTime? timeSeriesFrom = null, DateTime? timeSeriesTo = null)
         {
-            HMeasurement metric = await dbSession.LoadAsync<HMeasurement>(id, include => include.IncludeAllCounters().IncludeAllTimeSeries());
+            HMeasurement metric = await dbSession.LoadAsync<HMeasurement>(id, include => include.IncludeAllCounters().IncludeAllTimeSeries(timeSeriesFrom, timeSeriesTo));
 
             if (metric is null)
                 return null;
