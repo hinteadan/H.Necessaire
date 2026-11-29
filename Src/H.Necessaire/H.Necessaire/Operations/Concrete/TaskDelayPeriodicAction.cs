@@ -60,12 +60,12 @@ namespace H.Necessaire.Operations.Concrete
                     return;
 
                 isStarted = false;
+            
+                var prevToken = Interlocked.Exchange(ref cancellationTokenSource, new CancellationTokenSource());
+
+                prevToken.Cancel();
+                prevToken.Dispose();
             }
-
-            var prevToken = Interlocked.Exchange(ref cancellationTokenSource, new CancellationTokenSource());
-
-            prevToken.Cancel();
-            prevToken.Dispose();
         }
 
         async Task DelayRunAndQueueAnother(CancellationToken cnclToken)
