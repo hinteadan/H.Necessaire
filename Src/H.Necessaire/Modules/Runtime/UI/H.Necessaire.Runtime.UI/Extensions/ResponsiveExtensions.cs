@@ -38,5 +38,7 @@ namespace H.Necessaire.Runtime.UI
                 && (responsiveDeclaration?.WidthCategoryActions).IsEmpty()
                 ;
         }
+
+        public static bool IsNotEmpty(this HResponsiveDeclaration responsiveDeclaration) => !responsiveDeclaration.IsEmpty();
     }
 }

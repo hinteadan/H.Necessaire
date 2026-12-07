@@ -1,0 +1,14 @@
+﻿@using H.Necessaire.Runtime.UI.Razor.Abstracts
+@inherits HRazorComponentBase
+
+<a class="h-necessaire @nameof(HLinkButton) h-btn @Classes" style="color: @(Branding.BackgroundColor.ToCssRGBA()); text-decoration: none; @Styles" href="@Url">
+    @ChildContent
+</a>
+
+@code {
+    [Parameter] public string Url { get; set; }
+    [Parameter] public string Classes { get; set; }
+    [Parameter] public string Styles { get; set; }
+
+    [Parameter] public RenderFragment ChildContent { get; set; }
+}

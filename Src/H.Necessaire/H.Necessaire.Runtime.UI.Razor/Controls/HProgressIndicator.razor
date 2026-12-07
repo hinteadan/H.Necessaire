@@ -1,0 +1,31 @@
+﻿@using H.Necessaire.Runtime.UI.Razor.Abstracts
+@inherits HRazorComponentBase
+@implements IStringIdentity
+
+<div id="@ID.NullIfEmpty()" class="h-necessaire @nameof(HProgressIndicator) @Classes" style="@MinWidth.MorphIfNotEmpty(x => $"min-width: {x};") @Styles">
+    <div class="@nameof(HProgressIndicator)-Frame flex-node">
+        @if (ChildContent is not null)
+        {
+            <div class="@nameof(HProgressIndicator)-ChildContentFrame flex-node h-mrg-dn">
+                @ChildContent(CurrentProgressInfo)
+            </div>
+        }
+        <div class="@nameof(HProgressIndicator)-ProgressBarFrame flex">
+            <div class="@nameof(HProgressIndicator)-ProgressBarBack flex-h cnt-l itm-c" style="height: @(ProgressBarThickness); background-color: @(Branding.Colors.Complementary.Color.WithOpacity(.275f).ToCssRGBA());">
+                <div class="@nameof(HProgressIndicator)-ProgressBarFore flex-h" style="width: @($"{currentProgressPercent:00}")%; height: 100%; background-color: @(Branding.Colors.Primary.Color.ToCssRGBA()); transition: width 0.4s ease;">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string ID { get; set; }
+    [Parameter] public string Classes { get; set; }
+    [Parameter] public string Styles { get; set; }
+
+    [Parameter] public string MinWidth { get; set; } = "100px";
+    [Parameter] public string ProgressBarThickness { get; set; } = "3px";
+
+    [Parameter] public RenderFragment<ProgressInfo> ChildContent { get; set; }
+}

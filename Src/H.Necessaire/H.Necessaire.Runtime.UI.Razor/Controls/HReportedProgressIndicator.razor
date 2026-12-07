@@ -1,0 +1,79 @@
+﻿@using H.Necessaire.Runtime.UI.Razor.Abstracts
+@inherits HRazorComponentBase
+@implements IStringIdentity
+@implements IDisposable
+
+<HProgressIndicator ID="@ID"
+                    Classes="@Classes"
+                    Styles="@Styles"
+                    MinWidth="@MinWidth"
+                    ProgressBarThickness="@ProgressBarThickness"
+                    ProgressInterval="@ProgressInterval"
+                    ProgressValue="@progressValue">
+    @if (ChildContent is not null)
+    {
+        @ChildContent(progressInfo)
+    }
+</HProgressIndicator>
+
+
+    @code {
+    [Parameter] public string ID { get; set; }
+    [Parameter] public string Classes { get; set; }
+    [Parameter] public string Styles { get; set; }
+
+    [Parameter] public string MinWidth { get; set; } = "100px";
+    [Parameter] public string ProgressBarThickness { get; set; } = "3px";
+
+    [Parameter] public RenderFragment<HReportedProgressIndicator.ProgressInfo> ChildContent { get; set; }
+
+    [Parameter] public ProgressReporter ProgressReporter { get; init; }
+
+    NumberInterval ProgressInterval = NumberInterval.Percent;
+    double progressValue = 0;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+
+        if (ProgressReporter is null)
+            return;
+
+        ProgressReporter.OnProgress += OnProgress;
+    }
+
+    public void Dispose()
+    {
+        if (ProgressReporter is null)
+            return;
+
+        HSafe.Run(() => ProgressReporter.OnProgress -= OnProgress);
+    }
+
+    HReportedProgressIndicator.ProgressInfo progressInfo = null;
+    async Task OnProgress(object sender, H.Necessaire.ProgressEventArgs args)
+    {
+        progressInfo = args;
+        progressValue = args.PercentValue;
+        await SelfRefresh();
+    }
+
+    DateTime latestRender = DateTime.MinValue;
+    static readonly TimeSpan renderMinInterval = TimeSpan.FromMilliseconds(50);
+    async Task SelfRefresh()
+    {
+        if (progressValue >= 100)
+        {
+            StateHasChanged();
+            await Task.Delay(1); // let the browser paint
+            return;
+        }
+
+        if (DateTime.UtcNow.RefTo(out var utcNow) - latestRender <= renderMinInterval)
+            return;
+
+        latestRender = utcNow;
+        StateHasChanged();
+        await Task.Delay(1); // let the browser paint
+    }
+}

@@ -720,7 +720,11 @@ namespace H.Necessaire
             return isWhitespaceConsideredEmpty ? string.IsNullOrWhiteSpace(stringValue) : string.IsNullOrEmpty(stringValue);
         }
 
+        public static bool IsNotEmpty(this string stringValue, bool isWhitespaceConsideredEmpty = true) => !stringValue.IsEmpty(isWhitespaceConsideredEmpty);
+
         public static string IfEmpty(this string stringValue, string returnThis, bool isWhitespaceConsideredEmpty = true) => stringValue.IsEmpty(isWhitespaceConsideredEmpty) ? returnThis : stringValue;
+
+        public static string IfNotEmpty(this string stringValue, string returnThis, bool isWhitespaceConsideredEmpty = true) => stringValue.IsNotEmpty(isWhitespaceConsideredEmpty) ? returnThis : stringValue;
 
         public static bool IsEmpty(this GeoAddressArea geoAddressArea)
         {
@@ -729,6 +733,8 @@ namespace H.Necessaire
                 && geoAddressArea.Name.IsEmpty()
                 ;
         }
+
+        public static bool IsNotEmpty(this GeoAddressArea geoAddressArea) => !geoAddressArea.IsEmpty();
 
         public static GeoAddressArea? NullIfEmpty(this GeoAddressArea geoAddressArea)
         {
@@ -741,6 +747,8 @@ namespace H.Necessaire
                 geoAddressArea is null
                 || geoAddressArea.Value.IsEmpty();
         }
+
+        public static bool IsNotEmpty(this GeoAddressArea? geoAddressArea) => !geoAddressArea.IsEmpty();
 
         public static GeoAddressArea? NullIfEmpty(this GeoAddressArea? geoAddressArea)
         {
@@ -768,6 +776,8 @@ namespace H.Necessaire
 
             return result;
         }
+
+        public static bool IsNotEmpty(this GeoAddress geoAddress, bool excludeNotes = false) => !geoAddress.IsEmpty(excludeNotes);
 
         public static GeoAddress NullIfEmpty(this GeoAddress geoAddress, bool excludeNotes = false)
         {

@@ -1,0 +1,65 @@
+﻿@using System.Diagnostics
+@using H.Necessaire.Runtime.UI.Razor.Abstracts
+@inherits HRazorComponentBase
+@implements IStringIdentity
+
+<HProgressIndicator ID="@ID"
+                    Classes="@Classes"
+                    Styles="@Styles"
+                    MinWidth="@MinWidth"
+                    ProgressBarThickness="@ProgressBarThickness"
+                    ChildContent="@ChildContent"
+                    ProgressInterval="@ProgressInterval"
+                    AutoRefresh="@autoRefresh"
+                    ProgressValue="@progressValue" />
+
+@code {
+    [Parameter] public string ID { get; set; }
+    [Parameter] public string Classes { get; set; }
+    [Parameter] public string Styles { get; set; }
+
+    [Parameter] public string MinWidth { get; set; } = "100px";
+    [Parameter] public string ProgressBarThickness { get; set; } = "3px";
+
+    [Parameter] public RenderFragment<HProgressIndicator.ProgressInfo> ChildContent { get; set; }
+
+    [Parameter] public TimeSpan MaxWaitingTime { get; init; } = TimeSpan.FromSeconds(17);
+
+    [Parameter] public EventCallback OnCompleted { get; set; }
+
+    NumberInterval ProgressInterval = NumberInterval.Percent;
+    Stopwatch stopwatch = null;
+    HProgressIndicator.AutoRefreshConfig autoRefresh = null;
+    double progressValue = 0;
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+
+        ProgressInterval = (0, MaxWaitingTime.Ticks);
+
+        stopwatch = Stopwatch.StartNew();
+
+        autoRefresh = new()
+        {
+            ProgressValueProvider = GetProgressValue,
+            Interval = TimeSpan.FromSeconds(.1),
+            OnProgress = async (x, _, __) =>
+            {
+                if (x < 100)
+                    return;
+
+                await OnCompletion();
+            },
+        };
+    }
+
+    Task<double> GetProgressValue() => Task.FromResult<double>(stopwatch.Elapsed.Ticks);
+
+    async Task OnCompletion()
+    {
+        progressValue = MaxWaitingTime.Ticks;
+        autoRefresh = null;
+        stopwatch = null;
+        await OnCompleted.InvokeAsync();
+    }
+}
