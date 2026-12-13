@@ -25,6 +25,10 @@
 	    <EmbeddedResource Include="version.txt" />
     </ItemGroup>
 
+    <ItemGroup>
+      <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
+    </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\H.Necessaire.Runtime.Azure.CosmosDB\H.Necessaire.Runtime.Azure.CosmosDB.csproj" />
     <ProjectReference Include="..\..\H.Necessaire.Runtime.Google.FirestoreDB\H.Necessaire.Runtime.Google.FirestoreDB.csproj" />

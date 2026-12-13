@@ -20,6 +20,9 @@ namespace H.Necessaire.Runtime.CLI
                 ?? OperationResult.Win()
                 ;
 
+            if (wireup is CliWireup cliWireup)
+                cliWireup.MarkExecutionCompletion();
+
             EnsureLogger(wireup.DependencyRegistry);
 
             if (!result.IsSuccessful)

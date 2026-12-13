@@ -13,6 +13,7 @@ namespace H.Necessaire.Runtime.CLI
     public class CliWireup : ApiWireupBase
     {
         readonly CancellationTokenSource cliCancellationTokenSource = new CancellationTokenSource();
+        readonly ManualResetEventSlim executionCompletion = new ManualResetEventSlim(initialState: false);
         public CliWireup()
         {
             Console.CancelKeyPress += (sender, eventArgs) =>
@@ -23,9 +24,14 @@ namespace H.Necessaire.Runtime.CLI
             AppDomain.CurrentDomain.ProcessExit += (sender, eventArgs) =>
             {
                 HandleExit();
+                executionCompletion.Wait(TimeSpan.FromSeconds(10)); // block until main finishes (with a timeout)
             };
         }
 
+        internal void MarkExecutionCompletion()
+        {
+            executionCompletion.Set();
+        }
 
         public override ImAnApiWireup WithEverything()
         {
@@ -52,9 +58,12 @@ namespace H.Necessaire.Runtime.CLI
             HSafe.Run(() =>
             {
                 cliCancellationTokenSource.Cancel();
-                cliCancellationTokenSource.Dispose();
             });
 
+            HSafe.Run(() =>
+            {
+                cliCancellationTokenSource.Dispose();
+            });
         }
 
         static void AddAllCommandsInAllAssemblies(ImADependencyRegistry registry)
