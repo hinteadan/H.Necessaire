@@ -14,7 +14,7 @@ namespace H.Necessaire.Runtime
         readonly ImACancellationManager cancellationManager;
         CancellationTokenSource killSwitch = null;
         readonly SemaphoreSlim startStopSemaphore = new SemaphoreSlim(1, 1);
-        bool isStarted = false;
+        volatile bool isStarted = false;
         public BackgroundServiceDaemon(ImADependencyProvider dependencyProvider, Func<Task> backgroundTask, TimeSpan backgroundTaskInterval, TimeSpan? startDelay = null)
         {
             this.backgroundTask = backgroundTask;
@@ -33,18 +33,27 @@ namespace H.Necessaire.Runtime
             if (isStarted)
                 return;
 
-            ReArm(cancellationToken);
-
             await startStopSemaphore.WaitAsync();
-            using (new ScopedRunner(null, () => { isStarted = true; startStopSemaphore.Release(); }))
+            using (new ScopedRunner(null, () => startStopSemaphore.Release()))
             {
                 if (isStarted)
                     return;
 
+                ReArm(cancellationToken);
+
+                if (killSwitch.IsCancellationRequested)
+                {
+                    killSwitchRegistration.Dispose();
+                    killSwitch.Dispose();
+                    return;
+                }
+
                 if (startDelay != null)
-                    periodicAction.StartDelayed(startDelay.Value, backgroundTaskInterval, SafelyRunbBackgroundTask);
+                    periodicAction.StartDelayed(startDelay.Value, backgroundTaskInterval, SafelyRunBackgroundTask);
                 else
-                    periodicAction.Start(backgroundTaskInterval, SafelyRunbBackgroundTask);
+                    periodicAction.Start(backgroundTaskInterval, SafelyRunBackgroundTask);
+
+                isStarted = true;
             }
         }
 
@@ -53,32 +62,34 @@ namespace H.Necessaire.Runtime
             if (backgroundTask is null)
                 return;
 
-            if (!isStarted)
-                return;
-
             await startStopSemaphore.WaitAsync();
-            using (new ScopedRunner(null, () => { isStarted = false; startStopSemaphore.Release(); }))
+            using (new ScopedRunner(null, () => startStopSemaphore.Release()))
             {
                 if (!isStarted)
                     return;
 
                 periodicAction.Stop();
+
+                killSwitchRegistration.Dispose();
+                killSwitch?.Dispose();
+
+                isStarted = false;
             }
         }
 
-        async Task SafelyRunbBackgroundTask()
+        async Task SafelyRunBackgroundTask()
         {
-            await HSafe.Run(async () => await backgroundTask()).LogError(log, nameof(SafelyRunbBackgroundTask));
+            await HSafe.Run(async () => await backgroundTask()).LogError(log, nameof(SafelyRunBackgroundTask));
         }
 
+        CancellationTokenRegistration killSwitchRegistration;
         void ReArm(CancellationToken? cancellationToken = null)
         {
-            CancellationTokenSource prevCts = Interlocked.Exchange(
-                ref killSwitch,
-                CancellationTokenSource.CreateLinkedTokenSource(cancellationManager?.Token ?? CancellationToken.None, cancellationToken ?? CancellationToken.None)
-                .And(x => x.Token.Register(async () => { await Stop(); }))
-            );
-            HSafe.Run(() => prevCts?.Dispose());
+            killSwitch = CancellationTokenSource.CreateLinkedTokenSource(cancellationManager?.Token ?? CancellationToken.None, cancellationToken ?? CancellationToken.None);
+
+            killSwitchRegistration = killSwitch.Token.Register(() => _ = StopOnCancel());
         }
+
+        Task StopOnCancel() => HSafe.Run(() => Stop()).LogError(log, nameof(StopOnCancel));
     }
 }
