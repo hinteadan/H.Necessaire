@@ -12,7 +12,7 @@ namespace H.Necessaire.Runtime
             backgroundServiceDaemon = new BackgroundServiceDaemon(dependencyProvider, DoWork, DoWorkInterval, StartDelay);
         }
         protected abstract TimeSpan DoWorkInterval { get; }
-        protected abstract Task DoWork();
+        protected abstract Task DoWork(CancellationToken cancellationToken);
 
         protected virtual TimeSpan? StartDelay => null;
 

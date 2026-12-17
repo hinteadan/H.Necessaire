@@ -6,7 +6,7 @@ namespace H.Necessaire.Runtime
 {
     public class BackgroundServiceDaemon : ImADaemon
     {
-        readonly Func<Task> backgroundTask;
+        readonly Func<CancellationToken, Task> backgroundTask;
         readonly TimeSpan? startDelay = null;
         readonly TimeSpan backgroundTaskInterval = Timeout.InfiniteTimeSpan;
         readonly ImALogger log;
@@ -15,7 +15,7 @@ namespace H.Necessaire.Runtime
         CancellationTokenSource killSwitch = null;
         readonly SemaphoreSlim startStopSemaphore = new SemaphoreSlim(1, 1);
         volatile bool isStarted = false;
-        public BackgroundServiceDaemon(ImADependencyProvider dependencyProvider, Func<Task> backgroundTask, TimeSpan backgroundTaskInterval, TimeSpan? startDelay = null)
+        public BackgroundServiceDaemon(ImADependencyProvider dependencyProvider, Func<CancellationToken, Task> backgroundTask, TimeSpan backgroundTaskInterval, TimeSpan? startDelay = null)
         {
             this.backgroundTask = backgroundTask;
             this.startDelay = startDelay;
@@ -49,9 +49,9 @@ namespace H.Necessaire.Runtime
                 }
 
                 if (startDelay != null)
-                    periodicAction.StartDelayed(startDelay.Value, backgroundTaskInterval, SafelyRunBackgroundTask);
+                    periodicAction.StartDelayed(startDelay.Value, backgroundTaskInterval, async () => await SafelyRunBackgroundTask(killSwitch.Token));
                 else
-                    periodicAction.Start(backgroundTaskInterval, SafelyRunBackgroundTask);
+                    periodicAction.Start(backgroundTaskInterval, async () => await SafelyRunBackgroundTask(killSwitch.Token));
 
                 isStarted = true;
             }
@@ -77,9 +77,9 @@ namespace H.Necessaire.Runtime
             }
         }
 
-        async Task SafelyRunBackgroundTask()
+        async Task SafelyRunBackgroundTask(CancellationToken cancellationToken)
         {
-            await HSafe.Run(async () => await backgroundTask()).LogError(log, nameof(SafelyRunBackgroundTask));
+            await HSafe.Run(async () => await backgroundTask(cancellationToken)).LogError(log, nameof(SafelyRunBackgroundTask));
         }
 
         CancellationTokenRegistration killSwitchRegistration;

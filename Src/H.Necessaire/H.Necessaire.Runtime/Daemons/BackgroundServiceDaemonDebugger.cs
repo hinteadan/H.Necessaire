@@ -19,7 +19,7 @@ namespace H.Necessaire.Runtime.Daemons
         }
 
         static readonly Random rnd = new Random();
-        async Task DoWork()
+        async Task DoWork(CancellationToken cancellationToken)
         {
             using (await log.LogInfoDuration("DoWork", "⚙⏳"))
             {
