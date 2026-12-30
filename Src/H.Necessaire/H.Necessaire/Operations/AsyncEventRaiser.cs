@@ -62,7 +62,7 @@ namespace H.Necessaire
             }
         }
 
-        private async Task RaiseEventsInSyncedOrder(TEventArgs args, AsyncEventHandler<TEventArgs>[] currentEventHandlers)
+        async Task RaiseEventsInSyncedOrder(TEventArgs args, AsyncEventHandler<TEventArgs>[] currentEventHandlers)
         {
             foreach (AsyncEventHandler<TEventArgs> handler in currentEventHandlers)
             {
@@ -70,7 +70,7 @@ namespace H.Necessaire
             }
         }
 
-        private async Task RaiseEventsInParallel(TEventArgs args, AsyncEventHandler<TEventArgs>[] currentEventHandlers)
+        async Task RaiseEventsInParallel(TEventArgs args, AsyncEventHandler<TEventArgs>[] currentEventHandlers)
         {
             await Task.WhenAll(
                 currentEventHandlers.Select(

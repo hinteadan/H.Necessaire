@@ -84,7 +84,7 @@ namespace H.Necessaire.Runtime.Analytics.Resources.Concrete
                 resultStream = resultStream.Where(x => x.ConsumerIdentityID.In(filter.ConsumerIdentityIDs));
 
             if (filter?.ConsumerDisplayNames?.Any() == true)
-                resultStream = resultStream.Where(x => x.ConsumerDisplayName.In(filter.ConsumerDisplayNames, (item, key) => (item?.IndexOf(key, StringComparison.InvariantCultureIgnoreCase) ?? -1) >= 0));
+                resultStream = resultStream.Where(x => x.ConsumerDisplayName.In(filter.ConsumerDisplayNames, (item, key) => (item?.IndexOf(key, StringComparison.OrdinalIgnoreCase) ?? -1) >= 0));
 
             if (filter?.FromInclusive != null)
                 resultStream = resultStream.Where(x => x.LatestVisit >= filter.FromInclusive.Value || x.OldestVisit >= filter.FromInclusive.Value);
@@ -93,16 +93,16 @@ namespace H.Necessaire.Runtime.Analytics.Resources.Concrete
                 resultStream = resultStream.Where(x => x.LatestVisit <= filter.ToInclusive.Value || x.OldestVisit <= filter.ToInclusive.Value);
 
             if (filter?.IpAddresses?.Any() == true)
-                resultStream = resultStream.Where(t => t.NetworkTraces.Any(x => x.IpAddress.In(filter.IpAddresses, (item, key) => string.Equals(item, key, StringComparison.InvariantCultureIgnoreCase))));
+                resultStream = resultStream.Where(t => t.NetworkTraces.Any(x => x.IpAddress.In(filter.IpAddresses, (item, key) => string.Equals(item, key, StringComparison.OrdinalIgnoreCase))));
 
             if (filter?.Countries?.Any() == true)
                 resultStream
                     = resultStream
                     .Where(t =>
-                        t.NetworkTraces.Any(x => (x.Location?.CountryName?.In(filter.Countries, (item, key) => (item?.IndexOf(key, StringComparison.InvariantCultureIgnoreCase) ?? -1) >= 0) == true))
+                        t.NetworkTraces.Any(x => (x.Location?.CountryName?.In(filter.Countries, (item, key) => (item?.IndexOf(key, StringComparison.OrdinalIgnoreCase) ?? -1) >= 0) == true))
 
                         ||
-                        t.NetworkTraces.Any(x => (x.Location?.CountryCode?.In(filter.Countries, (item, key) => (item?.IndexOf(key, StringComparison.InvariantCultureIgnoreCase) ?? -1) >= 0) == true))
+                        t.NetworkTraces.Any(x => (x.Location?.CountryCode?.In(filter.Countries, (item, key) => (item?.IndexOf(key, StringComparison.OrdinalIgnoreCase) ?? -1) >= 0) == true))
                     )
                     ;
 
@@ -110,7 +110,7 @@ namespace H.Necessaire.Runtime.Analytics.Resources.Concrete
                 resultStream
                     = resultStream
                     .Where(t =>
-                        t.NetworkTraces.Any(x => (x.Location?.CityName?.In(filter.Cities, (item, key) => (item?.IndexOf(key, StringComparison.InvariantCultureIgnoreCase) ?? -1) >= 0) == true))
+                        t.NetworkTraces.Any(x => (x.Location?.CityName?.In(filter.Cities, (item, key) => (item?.IndexOf(key, StringComparison.OrdinalIgnoreCase) ?? -1) >= 0) == true))
                     )
                     ;
 

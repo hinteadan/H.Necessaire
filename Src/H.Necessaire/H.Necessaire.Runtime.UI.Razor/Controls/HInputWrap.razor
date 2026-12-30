@@ -1,0 +1,17 @@
+﻿@inherits HRazorComponentBase
+
+<div class="h-necessaire @nameof(HInputWrap) h-input flex-h @Classes" style="@Styles">
+    <div class="flex-node">
+        @ChildContent
+    </div>
+    @if (IsClearValueOptionEnabled && !IsValueCleared())
+    {
+        <div class="flex h-input-clear cnt-c h-crs-point noselect h-txt large" title="Clear" @onclick="HandleClearInputValue">
+            <HFontIcon IconName="fa-xmark" />
+        </div>
+    }
+</div>
+
+@code {
+
+}

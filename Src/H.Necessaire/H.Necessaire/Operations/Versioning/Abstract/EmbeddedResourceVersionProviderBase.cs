@@ -27,7 +27,7 @@ namespace H.Necessaire.Operations.Versioning.Abstract
 
             foreach (Assembly assembly in assembliesToScan)
             {
-                string versionResourceName = assembly.GetManifestResourceNames()?.FirstOrDefault(x => x.EndsWith(versionFileName, StringComparison.InvariantCultureIgnoreCase));
+                string versionResourceName = assembly.GetManifestResourceNames()?.FirstOrDefault(x => x.EndsWith(versionFileName, StringComparison.OrdinalIgnoreCase));
 
                 if (string.IsNullOrWhiteSpace(versionResourceName))
                 {

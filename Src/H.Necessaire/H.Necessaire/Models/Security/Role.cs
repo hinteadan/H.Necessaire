@@ -25,7 +25,7 @@ namespace H.Necessaire
                 return false;
 
             return
-                Permissions.Any(x => string.Equals(x.IDTag, idTag, StringComparison.InvariantCultureIgnoreCase) && x.Level >= permissionLevel);
+                Permissions.Any(x => string.Equals(x.IDTag, idTag, StringComparison.OrdinalIgnoreCase) && x.Level >= permissionLevel);
         }
     }
 }

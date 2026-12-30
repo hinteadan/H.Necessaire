@@ -168,7 +168,9 @@ pre {
 
 .h-side-modal {
     width: 97vw;
+    width: 97dvw;
     height: 100vh;
+    height: 100dvh;
     background-color: #000000;
     position: fixed;
     top: 0;
@@ -178,21 +180,29 @@ pre {
     flex-direction: column;
     min-height: 0px;
     box-shadow: 0 25.6px 57.6px 0 rgba(0,0,0,.22),0 4.8px 14.4px 0 rgba(0,0,0,.18);
+    z-index: 2;
+}
+
+.h-modal-backdrop {
+    background-color: transparent;
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    backdrop-filter: blur(10px);
     z-index: 1;
 }
 
-.h-side-modal-backdrop {
-    width: 100vw;
-    height: 100vh;
-    background-color: transparent;
-    position: fixed;
-    top: 0;
-    right: 0;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-height: 0px;
-    backdrop-filter: blur(10px);
+.h-modal-dialog-sizing {
+    box-sizing: border-box;
+    width: clamp(280px, 90vw, 480px);
+    width: clamp(280px, 90dvw, 480px);
+    max-height: 80vh;
+    max-height: 80dvh;
+    min-height: min(160px, 80vh);
+    min-height: min(160px, 80dvh);
+    overflow-y: auto;
 }
 
 @media screen and (max-width: 600px) {

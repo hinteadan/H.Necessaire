@@ -15,11 +15,16 @@ namespace H.Necessaire.Runtime
         private ImALogger logger;
         public virtual void ReferDependencies(ImADependencyProvider dependencyProvider)
         {
-            CallContext<Guid?>.SetData(CallContextKey.LoggingScopeID, Guid.NewGuid());
-            CallContext<OperationContext>.SetData(CallContextKey.OperationContext, GetCurrentContext().ContinueWith(x => x.Result?.OperationContext).GetAwaiter().GetResult());
-
             contextProvider = dependencyProvider.Get<ImAUseCaseContextProvider>();
             logger = dependencyProvider.GetLogger(this.GetType(), "H.Necessaire.Runtime");
+
+            CallContext<Guid?>.SetData(CallContextKey.LoggingScopeID, Guid.NewGuid());
+
+            if (HSafe.Run(() => GetCurrentContext().GetAwaiter().GetResult()).RefPayload(out var context))
+            {
+                CallContext<OperationContext>.SetData(CallContextKey.OperationContext, context?.OperationContext);
+                CallContext<SecurityContext>.SetData(CallContextKey.SecurityContext, context?.SecurityContext);
+            }           
         }
         #endregion
 
@@ -30,8 +35,12 @@ namespace H.Necessaire.Runtime
             if (contextProvider == null)
                 return null;
 
-            return
-                await contextProvider.GetCurrentContext();
+            var context = await contextProvider.GetCurrentContext();
+
+            CallContext<OperationContext>.SetData(CallContextKey.OperationContext, context?.OperationContext);
+            CallContext<SecurityContext>.SetData(CallContextKey.SecurityContext, context?.SecurityContext);
+
+            return context;
         }
 
         protected async Task<OperationResult<UseCaseContext>> EnsureAuthentication()
@@ -94,7 +103,7 @@ namespace H.Necessaire.Runtime
                 return result;
             }
 
-            if (!acceptedAuthTypes.Any(x => string.Equals(x, result.Payload.SecurityContext.Auth.AccessTokenType, StringComparison.InvariantCultureIgnoreCase)))
+            if (!acceptedAuthTypes.Any(x => string.Equals(x, result.Payload.SecurityContext.Auth.AccessTokenType, StringComparison.OrdinalIgnoreCase)))
             {
                 string reason = $"The current access token type ({result.Payload.SecurityContext.Auth.AccessTokenType}) is not accepted for the current use case, therefore access is denied. You must use one of the following authentication methods: {string.Join(", ", acceptedAuthTypes)}";
                 result

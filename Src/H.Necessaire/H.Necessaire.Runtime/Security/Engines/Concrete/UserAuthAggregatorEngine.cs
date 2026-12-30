@@ -172,7 +172,8 @@ namespace H.Necessaire.Runtime.Security.Engines.Concrete
 
                     AuthInfo brandNewAuthInfo = await AggregateBrandNewAuthInfoForUser(refreshTokenJWT.Payload.UserID);
 
-                    UserInfo userInfo = (await userInfoStorageResource.GetUsersByIds(refreshTokenJWT.Payload.UserID))?.SingleOrDefault();
+                    UserInfo ironMan = (await ironManProviderResource.GetIronMenByIds(refreshTokenJWT.Payload.UserID))?.SingleOrDefault();
+                    UserInfo userInfo = ironMan ?? (await userInfoStorageResource.GetUsersByIds(refreshTokenJWT.Payload.UserID))?.SingleOrDefault();
 
                     result = OperationResult.Win().WithPayload(new SecurityContext
                     {

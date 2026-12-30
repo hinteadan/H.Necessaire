@@ -159,16 +159,16 @@ namespace H.Necessaire.Runtime.Integration.AspNetCore.Concrete
 
             string authHeader = httpContext.Request.Headers["Authorization"];
 
-            if (authHeader.StartsWith(WellKnownAccessTokenType.Basic, StringComparison.InvariantCultureIgnoreCase))
+            if (authHeader.StartsWith(WellKnownAccessTokenType.Basic, StringComparison.OrdinalIgnoreCase))
                 return await BuildSecurityContextFromBasicAuth(authHeader);
 
-            if (authHeader.StartsWith(WellKnownAccessTokenType.Bearer, StringComparison.InvariantCultureIgnoreCase))
+            if (authHeader.StartsWith(WellKnownAccessTokenType.Bearer, StringComparison.OrdinalIgnoreCase))
                 return await BuildSecurityContextFromBearerToken(authHeader);
 
-            if (authHeader.StartsWith(WellKnownAccessTokenType.TOTP, StringComparison.InvariantCultureIgnoreCase))
+            if (authHeader.StartsWith(WellKnownAccessTokenType.TOTP, StringComparison.OrdinalIgnoreCase))
                 return await BuildSecurityContextFromTotp(authHeader);
 
-            if (authHeader.StartsWith(WellKnownAccessTokenType.ApiKey, StringComparison.InvariantCultureIgnoreCase))
+            if (authHeader.StartsWith(WellKnownAccessTokenType.ApiKey, StringComparison.OrdinalIgnoreCase))
                 return await BuildSecurityContextFromApiKey(authHeader);
 
             return null;

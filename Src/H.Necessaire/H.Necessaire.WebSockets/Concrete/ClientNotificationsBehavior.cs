@@ -47,19 +47,19 @@ namespace H.Necessaire.WebSockets.Concrete
             string keyName = null;
 
             foreach (var key in queryString.Keys)
-                if (string.Equals(key.ToString(), "client", StringComparison.InvariantCultureIgnoreCase))
+                if (string.Equals(key.ToString(), "client", StringComparison.OrdinalIgnoreCase))
                     keyName = key.ToString();
             if (keyName == null)
                 foreach (var key in queryString.Keys)
-                    if (string.Equals(key.ToString(), "clientid", StringComparison.InvariantCultureIgnoreCase))
+                    if (string.Equals(key.ToString(), "clientid", StringComparison.OrdinalIgnoreCase))
                         keyName = key.ToString();
             if (keyName == null)
                 foreach (var key in queryString.Keys)
-                    if (string.Equals(key.ToString(), "user", StringComparison.InvariantCultureIgnoreCase))
+                    if (string.Equals(key.ToString(), "user", StringComparison.OrdinalIgnoreCase))
                         keyName = key.ToString();
             if (keyName == null)
                 foreach (var key in queryString.Keys)
-                    if (string.Equals(key.ToString(), "userid", StringComparison.InvariantCultureIgnoreCase))
+                    if (string.Equals(key.ToString(), "userid", StringComparison.OrdinalIgnoreCase))
                         keyName = key.ToString();
 
             if (keyName == null)

@@ -237,7 +237,7 @@ namespace H.Necessaire.Runtime.HTTP
             if (ownUrls.IsEmpty())
                 return;
 
-            if (httpRequestMessage.RequestUri.ToString().NotIn(ownUrls, (requestURL, ownUrl) => requestURL.IndexOf(ownUrl, StringComparison.InvariantCultureIgnoreCase) == 0))
+            if (httpRequestMessage.RequestUri.ToString().NotIn(ownUrls, (requestURL, ownUrl) => requestURL.IndexOf(ownUrl, StringComparison.OrdinalIgnoreCase) == 0))
                 return;
 
             if (!(await HSafe.Run(consumerIdentityProvider).LogWarning(log, "Get Current Consumer Identity")).RefPayload(out var consumerIdentity))

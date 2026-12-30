@@ -1,21 +1,24 @@
 ﻿@using H.Necessaire.Runtime.UI.Razor.Abstracts
 @inherits HRazorComponentBase
 
-<div class="h-necessaire @nameof(HWidget) flex-item h-mrg h-lvt-4 @CssClassAddOns" style="background-color: @Branding.BackgroundColorTranslucent.ToCssRGBA();">
+<div class="h-necessaire @nameof(HWidget) flex-item h-mrg h-lvt-4 @Classes" style="background-color: @Branding.BackgroundColorTranslucent.ToCssRGBA(); @Styles">
 
-	<div class="@nameof(HWidget)-Header flex-item-h h-pad" style="background-color: @Branding.Colors.Primary.Lighter(5).ToCssRGBA(); font-size: @Branding.Typography.FontSizeSmall.EmsCss;">
-		@if (!IconName.IsEmpty())
-		{
-			<div class="@nameof(HWidget)-Header-Icon flex-item cnt-c itm-c" style="margin-right: @(SizingUnit / 2)px;">
-				<HFontIcon IconName="@IconName" CssClassAddOns="flex-item" />
+	@if (Header is not null)
+	{
+		<div class="@nameof(HWidget)-Header flex-item-h h-pad" style="background-color: @Branding.Colors.Primary.Lighter(5).ToCssRGBA(); font-size: @Branding.Typography.FontSizeSmall.EmsCss;">
+			@if (IconName.IsNotEmpty())
+			{
+				<div class="@nameof(HWidget)-Header-Icon flex-item cnt-c itm-c" style="margin-right: @(SizingUnit / 2)px;">
+					<HFontIcon IconName="@IconName" Classes="flex-item" />
+				</div>
+			}
+			<div class="@nameof(HWidget)-Header-Title flex-node-h cnt-c itm-c">
+				@Header
 			</div>
-		}
-		<div class="@nameof(HWidget)-Header-Title flex-node-h cnt-c itm-c">
-			@Header
 		</div>
-	</div>
+	}
 
-	<div class="@nameof(HWidget)-Content flex-node cnt-c">
+	<div class="@nameof(HWidget)-Content flex-node cnt-c @ClassesForContent" style="@StylesForContent">
 		@ChildContent
 	</div>
 
@@ -24,6 +27,7 @@
 @code {
 	[Parameter] public RenderFragment ChildContent { get; set; }
 	[Parameter] public RenderFragment Header { get; set; }
-	[Parameter] public string CssClassAddOns { get; set; } = null;
 	[Parameter] public string IconName { get; set; } = null;
+	[Parameter] public string ClassesForContent { get; set; }
+	[Parameter] public string StylesForContent { get; set; }
 }

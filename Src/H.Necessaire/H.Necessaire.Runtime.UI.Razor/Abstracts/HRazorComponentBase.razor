@@ -1,8 +1,12 @@
 ﻿@using System.Reflection
 @using H.Necessaire.Models.Branding
+@implements IDisposable
+@implements IAsyncDisposable
 @inject ImADependencyProvider deps
 @inject NavigationManager navi
 @code {
+    [Parameter] public string Classes { get; set; }
+    [Parameter] public string Styles { get; set; }
     HUiToolkit huiToolkit => deps?.Get<HUiToolkit>();
     protected bool IsDebug => HUiToolkit.IsDebug;
     protected string NaviCurrentURL => navi.Uri;
@@ -18,13 +22,90 @@
     protected RuntimeConfig Config => huiToolkit?.Config ?? RuntimeConfig.Empty;
     protected async Task<H.Necessaire.Version> GetAppVersion() => await huiToolkit.GetAppVersion();
 
-    public bool IsBusy { get; private set; }
-    protected IDisposable BusyScope(bool shouldCallStateChange = false) => new ScopedRunner(_ => IsBusy = true.AndIf(shouldCallStateChange, _ => StateHasChanged()), _ => IsBusy = false.AndIf(shouldCallStateChange, _ => StateHasChanged()));
+    volatile int busyScopeCounter = 0;
+    readonly object busyScopeCounterLocker = new();
+    public bool IsBusy { 
+        get
+        {
+            lock (busyScopeCounterLocker)
+            {
+                return busyScopeCounter > 0;
+            }
+        }
+    }
+    protected IDisposable BusyScope(bool shouldCallStateChangeOnStart = true, bool shouldCallStateChangeOnFinish = false)
+        => new ScopedRunner(_ =>
+        {
+            lock (busyScopeCounterLocker) { busyScopeCounter++; }
+            if (shouldCallStateChangeOnStart) StateHasChanged();
+        }, _ =>
+        {
+            lock (busyScopeCounterLocker) { busyScopeCounter--; }
+            if (shouldCallStateChangeOnFinish) StateHasChanged();
+        });
 
     protected ImALogger log;
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        log = App.DependencyRegistry.GetLogger(this.GetType(), application: "H.Necessaire");
+        ReferDependencies(isAfterRender: false);
+    }
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
-        log = App.DependencyRegistry.GetLogger(this.GetType(), application: "RoVFR Support Tools");
+        await Initialize();
     }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        base.OnAfterRender(firstRender);
+
+        if (!firstRender)
+            return;
+
+        ReferDependencies(isAfterRender: true);
+    }
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+
+        if (firstRender)
+        {
+            await InitializeUI();
+        }
+    }
+
+    public virtual void Dispose() { }
+
+    public async ValueTask DisposeAsync()
+    {
+        await HSafe.Run(() => Dispose()).DoNotLogIfNoise().LogError(log, "Dispose");
+        await HSafe.Run(Cleanup).DoNotLogIfNoise().LogError(log, "Cleanup");
+    }
+
+    void ReferDependencies(bool isAfterRender)
+    {
+        if (!isAfterRender)
+            ReferDependencies();
+        else
+            ReferAfterRenderSpecificDependencies();
+    }
+
+
+    protected virtual void ReferDependencies()
+    {
+
+    }
+
+    protected virtual void ReferAfterRenderSpecificDependencies()
+    {
+
+    }
+
+    protected virtual Task InitializeUI() => Task.CompletedTask;
+    protected virtual Task Initialize() => Task.CompletedTask;
+    protected virtual Task Cleanup() => Task.CompletedTask;
+
+    
 }

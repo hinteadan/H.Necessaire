@@ -8,7 +8,7 @@ namespace H.Necessaire.Runtime.UI.CLI.BLL
         public async Task<OperationResult> Process(string appName, DirectoryInfo appRootFolder, ColorPalette colorPalette)
         {
             string csProj
-                = appName.EndsWith(".csproj", StringComparison.InvariantCultureIgnoreCase)
+                = appName.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase)
                 ? appName
                 : $"{appName}.csproj"
                 ;

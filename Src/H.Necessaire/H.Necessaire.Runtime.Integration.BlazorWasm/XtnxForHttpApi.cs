@@ -47,5 +47,18 @@ namespace H.Necessaire.Runtime.Integration.BlazorWasm
 
             return httpRequest;
         }
+
+        public static async Task<OperationResult<HttpRequestMessage>> DecorateWithAuth(this HttpRequestMessage httpRequest, string authType, string authToken)
+        {
+            if (httpRequest is null)
+                return null;
+
+            if (authType.IsEmpty() || authToken.IsEmpty())
+                return httpRequest;
+
+            httpRequest.Headers.Authorization = new AuthenticationHeaderValue(authType, authToken);
+
+            return httpRequest;
+        }
     }
 }

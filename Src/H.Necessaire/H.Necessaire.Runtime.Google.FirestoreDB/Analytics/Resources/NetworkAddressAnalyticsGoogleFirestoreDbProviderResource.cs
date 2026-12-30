@@ -72,7 +72,7 @@ namespace H.Necessaire.Runtime.Google.FirestoreDB.Analytics.Resources
             IEnumerable<IpAddressNetworkTrace> resultStream = stream;
 
             if (filter?.IpAddresses?.Any() == true)
-                resultStream = resultStream.Where(x => x.IpAddress.In(filter.IpAddresses, (item, key) => string.Equals(item, key, StringComparison.InvariantCultureIgnoreCase)));
+                resultStream = resultStream.Where(x => x.IpAddress.In(filter.IpAddresses, (item, key) => string.Equals(item, key, StringComparison.OrdinalIgnoreCase)));
 
             if (filter?.FromInclusive != null)
                 resultStream = resultStream.Where(x => x.LatestVisit >= filter.FromInclusive.Value || x.OldestVisit >= filter.FromInclusive.Value);
@@ -81,7 +81,7 @@ namespace H.Necessaire.Runtime.Google.FirestoreDB.Analytics.Resources
                 resultStream = resultStream.Where(x => x.LatestVisit <= filter.ToInclusive.Value || x.OldestVisit <= filter.ToInclusive.Value);
 
             if (filter?.NetworkServiceProviders?.Any() == true)
-                resultStream = resultStream.Where(t => t.NetworkTraces.Any(x => x.NetworkServiceProvider.In(filter.NetworkServiceProviders, (item, key) => (item?.IndexOf(key, StringComparison.InvariantCultureIgnoreCase) ?? -1) >= 0)));
+                resultStream = resultStream.Where(t => t.NetworkTraces.Any(x => x.NetworkServiceProvider.In(filter.NetworkServiceProviders, (item, key) => (item?.IndexOf(key, StringComparison.OrdinalIgnoreCase) ?? -1) >= 0)));
 
             if (filter?.ConsumerIdentityIDs?.Any() == true)
                 resultStream = resultStream.Where(t => t.NetworkTraces.Any(x => x.ConsumerIdentityID.In(filter.ConsumerIdentityIDs)));
@@ -90,10 +90,10 @@ namespace H.Necessaire.Runtime.Google.FirestoreDB.Analytics.Resources
                 resultStream
                     = resultStream
                     .Where(t =>
-                        t.NetworkTraces.Any(x => (x.Location?.CountryName?.In(filter.Countries, (item, key) => (item?.IndexOf(key, StringComparison.InvariantCultureIgnoreCase) ?? -1) >= 0) == true))
+                        t.NetworkTraces.Any(x => (x.Location?.CountryName?.In(filter.Countries, (item, key) => (item?.IndexOf(key, StringComparison.OrdinalIgnoreCase) ?? -1) >= 0) == true))
 
                         ||
-                        t.NetworkTraces.Any(x => (x.Location?.CountryCode?.In(filter.Countries, (item, key) => (item?.IndexOf(key, StringComparison.InvariantCultureIgnoreCase) ?? -1) >= 0) == true))
+                        t.NetworkTraces.Any(x => (x.Location?.CountryCode?.In(filter.Countries, (item, key) => (item?.IndexOf(key, StringComparison.OrdinalIgnoreCase) ?? -1) >= 0) == true))
                     )
                     ;
 
@@ -101,7 +101,7 @@ namespace H.Necessaire.Runtime.Google.FirestoreDB.Analytics.Resources
                 resultStream
                     = resultStream
                     .Where(t =>
-                        t.NetworkTraces.Any(x => (x.Location?.CityName?.In(filter.Cities, (item, key) => (item?.IndexOf(key, StringComparison.InvariantCultureIgnoreCase) ?? -1) >= 0) == true))
+                        t.NetworkTraces.Any(x => (x.Location?.CityName?.In(filter.Cities, (item, key) => (item?.IndexOf(key, StringComparison.OrdinalIgnoreCase) ?? -1) >= 0) == true))
                     )
                     ;
 

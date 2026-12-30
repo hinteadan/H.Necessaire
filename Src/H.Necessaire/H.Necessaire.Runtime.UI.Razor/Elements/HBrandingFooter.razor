@@ -1,6 +1,6 @@
 ﻿@inherits Abstracts.HRazorComponentBase
 
-<footer class="h-necessaire @nameof(HBrandingFooter)" style="
+<footer class="h-necessaire @nameof(HBrandingFooter) @Classes" style="
     height: @(SizingUnit * 3)px;
     display: flex;
     flex-direction: column;
@@ -10,7 +10,7 @@
     font-size: @(Branding.Typography.FontSizeSmaller.EmsCss);
     background-color: @(Branding.SecondaryColorTranslucent.ToCssRGBA());
     box-shadow: 0 -3.2px 7.2px 0 rgba(0,0,0,.132),0 .6px 1.8px 0 rgba(0,0,0,.108);
-    ">
+    @Styles">
     @if (ChildContent is not null)
     {
         @ChildContent

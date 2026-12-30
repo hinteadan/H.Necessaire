@@ -1,38 +1,94 @@
-﻿@using H.Necessaire.Runtime.UI.Razor.Core.Managers
-@using H.Necessaire.Runtime.UI.Razor.Core.Storage
+﻿@using H.Necessaire.Runtime.UI.Razor.Core.Storage
+@using H.Necessaire.Runtime.UI.Security
 @inherits HRazorComponentBase
 @inject HJs hjs
 @code {
     [Inject(Key = "HNecessaireCore")] IndexedDb HNecessaireCoreIndexedDb { get; set; }
-
+    readonly CancellationTokenSource pageDisposeCts = new();
+    HWasmPeriodicActionsRunner externalPeriodicActionsRunner;
+    static readonly TimeSpan securityCheckInterval = TimeSpan.FromSeconds(30);
+    HWasmPeriodicActionsRunner securityCheckPeriodicActionsRunner;
+    ImAnHUISecurityUseCase securityUseCase;
     protected override void OnInitialized()
     {
         base.OnInitialized();
 
-        EnsureDependencies();
+        App.DependencyRegistry.Register<ImACancellationManager>(() => App.DependencyRegistry.GetNewCancellationManager(pageDisposeCts.Token));
     }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    protected override void ReferDependencies()
     {
-        await base.OnAfterRenderAsync(firstRender);
-
-        if (firstRender)
-        {
-            EnsureDependencies();
-
-            await InitializeConsumer();
-        }
+        EnsurePageDependencies();
+        base.ReferDependencies();
     }
-
-    void EnsureDependencies()
+    protected override void ReferAfterRenderSpecificDependencies()
+    {
+        EnsureAfterRenderPageSpecificDependencies();
+        base.ReferAfterRenderSpecificDependencies();
+        securityUseCase = Get<ImAnHUISecurityUseCase>();
+    }
+    protected virtual void EnsurePageDependencies()
+    {
+        externalPeriodicActionsRunner = new HWasmPeriodicActionsRunner(log, () => Task.CompletedTask.And(_ => StateHasChanged()), pageDisposeCts.Token);
+        securityCheckPeriodicActionsRunner = new HWasmPeriodicActionsRunner(log, null, pageDisposeCts.Token);
+    }
+    protected virtual void EnsureAfterRenderPageSpecificDependencies()
     {
         App.DependencyRegistry.Register<HJs>(() => hjs);
         App.DependencyRegistry.Register<HIndexedDbContext>(() => new HIndexedDbContext
         {
             CoreDatabase = HNecessaireCoreIndexedDb,
         });
-        GC.Collect();
     }
+    public override void Dispose()
+    {
+        HSafe.Run(() => pageDisposeCts.Cancel());
+        HSafe.Run(() => pageDisposeCts.Dispose());
+        base.Dispose();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await InitializeConsumer();
+        }
+
+        await HSafe.Run(async () =>
+        {
+            await Get<ImAUseCaseContextProvider>().GetCurrentContext();
+        });
+
+        await base.OnAfterRenderAsync(firstRender);
+    }
+
+    IDisposable initializeBusyScope;
+    protected override async Task Initialize()
+    {
+        await base.Initialize();
+        initializeBusyScope = BusyScope(false);
+    }
+    protected override async Task InitializeUI()
+    {
+        using var _s = initializeBusyScope;
+
+        await base.InitializeUI();
+
+        HUIAuthInfo.OnAuthInfoChanged += OnAuthInfoChanged;
+
+        //Means "Remember Me" is enabled as it refreshes if possible, should that not be the case (Dont remember me) then use securityUseCase.VerifyExistingAuthIfAny()
+        await securityUseCase.VerifyExistingAuthAndTryRefreshExpiredTokenIfAny().LogError(log, "securityUseCase.VerifyExistingAuthAndTryRefreshExpiredTokenIfAny");
+    }
+    protected override Task Cleanup()
+    {
+        HUIAuthInfo.OnAuthInfoChanged -= OnAuthInfoChanged;
+        return Task.CompletedTask;
+    }
+
+    protected void StopPeriodicActions() => externalPeriodicActionsRunner.StopPeriodicActions();
+
+    protected void StartPeriodicActions(TimeSpan startDelay, TimeSpan interval, params Func<Task>[] periodicActions) => externalPeriodicActionsRunner.StartPeriodicActions(startDelay, interval, periodicActions);
+    protected void StartPeriodicActions(TimeSpan interval, params Func<Task>[] periodicActions) => externalPeriodicActionsRunner.StartPeriodicActions(interval, periodicActions);
+    protected void StartPeriodicActions(params Func<Task>[] periodicActions) => externalPeriodicActionsRunner.StartPeriodicActions(periodicActions);
 
     async Task InitializeConsumer()
     {
@@ -57,5 +113,24 @@
     async Task MarkConsumerReportedForThisSession()
     {
         await hjs.SetSessionValue("H-IsConsumerReportedForThisSession", true.ToString());
+    }
+
+    async Task OnAuthInfoChanged(object sender, HUIAuthInfoChangedEventArgs args)
+    {
+        bool isAuthenticated = args?.CurrentAuthInfo?.IsAuthenticated == true;
+
+        if (!isAuthenticated)
+        {
+            securityCheckPeriodicActionsRunner.StopPeriodicActions();
+            return;
+        }
+
+        securityCheckPeriodicActionsRunner.StartPeriodicActions(securityCheckInterval, securityCheckInterval, async () =>
+        {
+#if DEBUG
+            using var _t = await log.LogInfoDuration("VerifyExistingAuthAndTryRefreshExpiredTokenIfAny", "🔒🔄️");
+#endif
+            await securityUseCase.VerifyExistingAuthAndTryRefreshExpiredTokenIfAny().LogError(log, "securityUseCase.VerifyExistingAuthAndTryRefreshExpiredTokenIfAny");
+        });
     }
 }

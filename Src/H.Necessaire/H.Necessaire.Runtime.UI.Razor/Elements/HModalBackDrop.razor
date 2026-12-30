@@ -1,0 +1,61 @@
+﻿@inherits HRazorComponentBase
+
+<div @onclick="HandleTapOrEsc" class="h-necessaire @nameof(HModalBackDrop) h-modal-backdrop itm-c cnt-c h-anmt-modal-backdrop-fade-in @(!isClosing ? "" : "h-anmt-modal-backdrop-fade-out") @Classes" style="@Styles">
+    <div @onclick:stopPropagation="true" class="@ClassesForContent" style="@StylesForContent">
+        @ChildContent
+    </div>
+</div>
+
+@code {
+    [Parameter] public bool IsCloseOnTapOrEscDisabledByDefault { get; set; } = false;
+    [Parameter] public EventCallback<HModalBackDropTapOrEscOptions> OnTapOrEsc { get; set; }
+    [Parameter] public EventCallback OnClosed { get; set; }
+    [Parameter] public RenderFragment ChildContent { get; set; }
+    [Parameter] public string ClassesForContent { get; set; }
+    [Parameter] public string StylesForContent { get; set; }
+
+    internal volatile bool canCloseOnTapOrEsc = true;
+    HModalBackDropTapOrEscOptions tapOptions;
+    readonly SemaphoreSlim handleTapOrEscSemaphore = new SemaphoreSlim(1, 1);
+    static readonly TimeSpan handleTapOrEscSemaphoreTimeout = TimeSpan.FromSeconds(60);
+    protected override void ReferDependencies()
+    {
+        base.ReferDependencies();
+        tapOptions = new HModalBackDropTapOrEscOptions(this);
+        HJsGlobals.OnEscapeKeyPressed += OnEscapePressed;
+    }
+    public override void Dispose()
+    {
+        HJsGlobals.OnEscapeKeyPressed -= OnEscapePressed;
+        base.Dispose();
+    }
+
+    public async Task ForceClose() => await Close();
+
+    async Task OnEscapePressed(object sender, EventArgs args) { await HandleTapOrEsc(); }
+    async Task HandleTapOrEsc()
+    {
+        if (!(await HSafe.Run(async () => await handleTapOrEscSemaphore.WaitAsync(handleTapOrEscSemaphoreTimeout))).RefPayload(out var hasEntered) || !hasEntered)
+            return;
+
+        using var _s = new ScopedRunner(null, _ => { canCloseOnTapOrEsc = true; handleTapOrEscSemaphore.Release(); });
+
+        await OnTapOrEsc.InvokeAsync(tapOptions);
+
+        bool shouldClose = !IsCloseOnTapOrEscDisabledByDefault && canCloseOnTapOrEsc;
+
+        if (shouldClose)
+            await Close();
+    }
+
+    volatile bool isClosing = false;
+    async Task Close()
+    {
+        isClosing = true;
+        StateHasChanged();
+
+        await Task.Delay(TimeSpan.FromSeconds(.2));
+
+        await OnClosed.InvokeAsync();
+    }
+}

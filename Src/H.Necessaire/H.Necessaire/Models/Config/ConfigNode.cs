@@ -12,7 +12,7 @@ namespace H.Necessaire
 
             return
                 (Value.ToObject() as ConfigNode[])
-                ?.FirstOrDefault(x => string.Equals(x?.ID, id, System.StringComparison.InvariantCultureIgnoreCase))
+                ?.FirstOrDefault(x => string.Equals(x?.ID, id, System.StringComparison.OrdinalIgnoreCase))
                 ;
         }
 

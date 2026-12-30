@@ -141,9 +141,9 @@ namespace H.Necessaire.Runtime.Azure.CosmosDB.Core.Model.SQL
                     sqlParams,
                     storeProperty: x.Name.Is("IDs") ? "id" : filterToStoreMapping?.ContainsKey(x.Name) != true ? null : filterToStoreMapping[x.Name],
                     @operator:
-                        (x.Name.Is("FromInclusive") || x.Name.StartsWith("Min", StringComparison.InvariantCultureIgnoreCase))
+                        (x.Name.Is("FromInclusive") || x.Name.StartsWith("Min", StringComparison.OrdinalIgnoreCase))
                         ? ">="
-                        : (x.Name.Is("ToInclusive") || x.Name.StartsWith("Max", StringComparison.InvariantCultureIgnoreCase))
+                        : (x.Name.Is("ToInclusive") || x.Name.StartsWith("Max", StringComparison.OrdinalIgnoreCase))
                         ? "<="
                         : x.Name.Is("From")
                         ? ">"
@@ -181,12 +181,12 @@ namespace H.Necessaire.Runtime.Azure.CosmosDB.Core.Model.SQL
 
         private static string ConstructStorePropertyName(string propertyName)
         {
-            if (propertyName.EndsWith("statuses", StringComparison.InvariantCultureIgnoreCase))
+            if (propertyName.EndsWith("statuses", StringComparison.OrdinalIgnoreCase))
                 return propertyName.Substring(0, propertyName.Length - 2);
 
-            if (propertyName.StartsWith("Min", StringComparison.InvariantCultureIgnoreCase))
+            if (propertyName.StartsWith("Min", StringComparison.OrdinalIgnoreCase))
                 propertyName = propertyName.Substring(3);
-            if (propertyName.StartsWith("Max", StringComparison.InvariantCultureIgnoreCase))
+            if (propertyName.StartsWith("Max", StringComparison.OrdinalIgnoreCase))
                 propertyName = propertyName.Substring(3);
 
             string result = propertyName.Singularize();

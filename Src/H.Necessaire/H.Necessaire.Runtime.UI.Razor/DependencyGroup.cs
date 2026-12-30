@@ -6,7 +6,7 @@
         {
             dependencyRegistry
                 .Register<HUiToolkit>(() => new HUiToolkit())
-                .Register<Core.Storage.DependencyGroup>(() => new Core.DependencyGroup())
+                .Register<Core.DependencyGroup>(() => new Core.DependencyGroup())
                 ;
         }
     }

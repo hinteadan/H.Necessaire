@@ -8,6 +8,7 @@
                 .Register<RuntimeDependencyGroup>(() => new RuntimeDependencyGroup(isHttpClientCooklessCertless))
                 .Register<HApp>(() => new HApp())
                 .Register<Concrete.DependencyGroup>(() => new Concrete.DependencyGroup())
+                .Register<Security.DepsGroup>(() => new Security.DepsGroup())
                 ;
 
             return dependencyRegistry;

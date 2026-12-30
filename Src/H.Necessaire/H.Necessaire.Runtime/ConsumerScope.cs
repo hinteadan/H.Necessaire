@@ -8,13 +8,13 @@ namespace H.Necessaire.Runtime
             : base(
                 onStart: () =>
                 {
-                    CallContext<ConsumerIdentity>.SetData(WellKnownCallContextKey.ConsumerIdentity, consumer);
-                    CallContext<Guid?>.SetData(WellKnownCallContextKey.ConsumerID, consumer?.ID);
+                    CallContext<ConsumerIdentity>.SetData(CallContextKey.ConsumerIdentity, consumer);
+                    CallContext<Guid?>.SetData(CallContextKey.ConsumerID, consumer?.ID);
                 },
                 onStop: () =>
                 {
-                    CallContext<ConsumerIdentity>.ZapData(WellKnownCallContextKey.ConsumerIdentity);
-                    CallContext<Guid?>.ZapData(WellKnownCallContextKey.ConsumerID);
+                    CallContext<ConsumerIdentity>.ZapData(CallContextKey.ConsumerIdentity);
+                    CallContext<Guid?>.ZapData(CallContextKey.ConsumerID);
                 }
             )
         { }

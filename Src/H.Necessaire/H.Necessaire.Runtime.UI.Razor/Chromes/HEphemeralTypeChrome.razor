@@ -3,7 +3,7 @@
 @using H.Necessaire.Runtime.UI.Razor.Elements
 @inherits HRazorComponentBase
 
-<div class="h-necessaire @nameof(HEphemeralTypeChrome) flex-node @CssClassAddOns">
+<div class="h-necessaire @nameof(HEphemeralTypeChrome) flex-node @Classes">
 
 	<div class="@nameof(HEphemeralTypeChrome)-Content flex-node">
 		@ChildContent
@@ -31,5 +31,4 @@
 @code {
 	[Parameter] public RenderFragment ChildContent { get; set; }
 	[Parameter] public IEphemeralType Ephemerality { get; set; }
-	[Parameter] public string CssClassAddOns { get; set; } = null;
 }

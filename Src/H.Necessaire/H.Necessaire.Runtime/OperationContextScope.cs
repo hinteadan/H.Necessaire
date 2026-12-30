@@ -6,11 +6,11 @@
             : base(
                 onStart: () =>
                 {
-                    CallContext<OperationContext>.SetData(WellKnownCallContextKey.OperationContext, operationContext);
+                    CallContext<OperationContext>.SetData(CallContextKey.OperationContext, operationContext);
                 },
                 onStop: () =>
                 {
-                    CallContext<OperationContext>.ZapData(WellKnownCallContextKey.OperationContext);
+                    CallContext<OperationContext>.ZapData(CallContextKey.OperationContext);
                 }
             )
         { }

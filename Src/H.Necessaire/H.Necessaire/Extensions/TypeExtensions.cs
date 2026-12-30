@@ -286,7 +286,7 @@ namespace H.Necessaire
             if (type == null || string.IsNullOrWhiteSpace(identifier))
                 return false;
 
-            if (type.Name?.StartsWith(identifier, StringComparison.InvariantCultureIgnoreCase) == true)
+            if (type.Name?.StartsWith(identifier, StringComparison.OrdinalIgnoreCase) == true)
                 return true;
 
             return false;

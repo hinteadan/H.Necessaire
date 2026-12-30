@@ -19,10 +19,10 @@ namespace H.Necessaire.Runtime.CLI.CommandInterpreter
 
             CliCommandHelpInfo[] commandsStartingWithSearchKey
                 = AllKnownCliCommands
-                .Where(x => x.GetPreferredCommandSyntax().StartsWith(searchKey, StringComparison.InvariantCultureIgnoreCase))
+                .Where(x => x.GetPreferredCommandSyntax().StartsWith(searchKey, StringComparison.OrdinalIgnoreCase))
                 .Union(
                     AllKnownCliCommands
-                    .Where(x => x.GetAllCommandSyntaxes()?.Any(s => s.StartsWith(searchKey, StringComparison.InvariantCultureIgnoreCase)) == true)
+                    .Where(x => x.GetAllCommandSyntaxes()?.Any(s => s.StartsWith(searchKey, StringComparison.OrdinalIgnoreCase)) == true)
                 )
                 .ToArray()
                 ;
@@ -32,10 +32,10 @@ namespace H.Necessaire.Runtime.CLI.CommandInterpreter
 
             CliCommandHelpInfo[] commandsContainingSearchKey
                 = AllKnownCliCommands
-                .Where(x => x.GetPreferredCommandSyntax().IndexOf(searchKey, StringComparison.InvariantCultureIgnoreCase) >= 0)
+                .Where(x => x.GetPreferredCommandSyntax().IndexOf(searchKey, StringComparison.OrdinalIgnoreCase) >= 0)
                 .Union(
                     AllKnownCliCommands
-                    .Where(x => x.GetAllCommandSyntaxes()?.Any(s => s.IndexOf(searchKey, StringComparison.InvariantCultureIgnoreCase) >= 0) == true)
+                    .Where(x => x.GetAllCommandSyntaxes()?.Any(s => s.IndexOf(searchKey, StringComparison.OrdinalIgnoreCase) >= 0) == true)
                 )
                 .ToArray()
                 ;
@@ -77,7 +77,7 @@ namespace H.Necessaire.Runtime.CLI.CommandInterpreter
 
             foreach (string ending in commandTypeNameEndings)
             {
-                if (!commandName.EndsWith(ending, StringComparison.InvariantCultureIgnoreCase))
+                if (!commandName.EndsWith(ending, StringComparison.OrdinalIgnoreCase))
                     continue;
 
                 commandName = commandName.Substring(0, commandName.Length - ending.Length);

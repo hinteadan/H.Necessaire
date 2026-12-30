@@ -46,7 +46,7 @@ namespace H.Necessaire.Runtime.UI.CLI
                     return OperationResult.Fail("app argument must be provided");
 
                 string csProj
-                    = appName.EndsWith(".csproj", StringComparison.InvariantCultureIgnoreCase)
+                    = appName.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase)
                     ? appName
                     : $"{appName}.csproj"
                     ;
@@ -90,7 +90,7 @@ namespace H.Necessaire.Runtime.UI.CLI
                     return OperationResult.Fail("app argument must be provided");
 
                 string csProj
-                    = appName.EndsWith(".csproj", StringComparison.InvariantCultureIgnoreCase)
+                    = appName.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase)
                     ? appName
                     : $"{appName}.csproj"
                     ;

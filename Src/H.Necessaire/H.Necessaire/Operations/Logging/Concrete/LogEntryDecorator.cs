@@ -47,7 +47,7 @@ namespace H.Necessaire
             => string.IsNullOrWhiteSpace(methodName)
             || methodName.In(
                 methodNamesToIgnore,
-                (a, b) => string.Equals(a, b, StringComparison.InvariantCultureIgnoreCase)
+                (a, b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase)
             )
             ? null
             : methodName

@@ -64,7 +64,15 @@ namespace H.Necessaire.Runtime.Security.Resources.Concrete
                 ironMen
                 ?.Where(x =>
                     (searchCriteria?.IDs?.Any() != true ? true : x.ID.In(searchCriteria.IDs))
-                    && (searchCriteria?.Usernames?.Any() != true ? true : x.Username.In(searchCriteria.Usernames, (a, b) => string.Equals(a, b, StringComparison.InvariantCultureIgnoreCase)))
+                    && (
+                        searchCriteria?.Usernames?.Any() != true 
+                        ? true 
+                        : (
+                            x.Username.In(searchCriteria.Usernames, (a, b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase))
+                            ||
+                            x.Email.In(searchCriteria.Usernames, (a, b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase))
+                        )
+                    )
                 )
                 .ToArray()
                 ;

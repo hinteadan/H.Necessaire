@@ -20,13 +20,13 @@ namespace H.Necessaire.Runtime.Resources.Concrete
                 result = result.Where(x => x.ScopeID.In(filter.ScopeIDs));
 
             if (filter?.Methods?.Any() ?? false)
-                result = result.Where(x => x.Method.In(filter.Methods, (a, b) => string.Equals(a, b, StringComparison.InvariantCultureIgnoreCase)));
+                result = result.Where(x => x.Method.In(filter.Methods, (a, b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase)));
 
             if (filter?.Components?.Any() ?? false)
-                result = result.Where(x => x.Component.In(filter.Components, (a, b) => string.Equals(a, b, StringComparison.InvariantCultureIgnoreCase)));
+                result = result.Where(x => x.Component.In(filter.Components, (a, b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase)));
 
             if (filter?.Applications?.Any() ?? false)
-                result = result.Where(x => x.Application.In(filter.Applications, (a, b) => string.Equals(a, b, StringComparison.InvariantCultureIgnoreCase)));
+                result = result.Where(x => x.Application.In(filter.Applications, (a, b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase)));
 
             if (filter?.FromInclusive != null)
                 result = result.Where(x => x.HappenedAt >= filter.FromInclusive.Value);

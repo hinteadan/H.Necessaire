@@ -8,8 +8,8 @@ namespace H.Necessaire.Runtime.UI.CLI
         static async Task Main(string[] args)
         {
             await new CliApp()
-                .WithEverything()
                 .With(x => x.WithHNecessaireRuntimeUI())
+                .WithEverything()
                 .With(x => x.Register<BLL.DependencyGroup>(() => new BLL.DependencyGroup()))
                 .Run()
                 ;

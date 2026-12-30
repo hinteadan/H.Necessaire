@@ -64,7 +64,7 @@ namespace H.Necessaire.CLI.Commands.NuGetVersioning
                 string name = arg.ID;
                 string version = arg.Value;
 
-                bool isOwnNuGet = name.StartsWith("H.Necessaire", StringComparison.InvariantCultureIgnoreCase);
+                bool isOwnNuGet = name.StartsWith("H.Necessaire", StringComparison.OrdinalIgnoreCase);
 
                 if (!isOwnNuGet)
                 {

@@ -21,7 +21,7 @@
         public override string ToString()
         {
             string value = $" @{ParameterName}";
-            if (string.Equals(Operator?.Trim(), "like", System.StringComparison.InvariantCultureIgnoreCase))
+            if (string.Equals(Operator?.Trim(), "like", System.StringComparison.OrdinalIgnoreCase))
             {
                 switch (LikeOperatorMatch)
                 {

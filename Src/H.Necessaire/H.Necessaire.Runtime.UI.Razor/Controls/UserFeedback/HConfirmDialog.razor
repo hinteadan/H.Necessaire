@@ -1,0 +1,24 @@
+﻿@inherits HRazorComponentBase
+
+<HModalBackDrop OnClosed="async () => await OnUserFeedback.InvokeAsync(dialogResult)" @ref="modalBackDrop">
+    <HWidget Header="Title" IconName="@IconName">
+        <div class="h-modal-dialog-sizing flex @Classes" style="@Styles">
+            <div class="flex-node cnt-c itm-c h-pad" style="overflow: auto;">
+                @ChildContent
+            </div>
+            <div class="flex-h cnt-r h-pad">
+                <HButton Role="UIRole.Success" OnClick="async () => { dialogResult = true; await modalBackDrop.ForceClose(); }" Styles="@($"min-width: {SizingUnit * 10}px;")">OK</HButton>
+                <HButton Role="UIRole.Warning" OnClick="async () => { dialogResult = false; await modalBackDrop.ForceClose(); }" Classes="h-mrg-l" Styles="@($"min-width: {SizingUnit * 10}px;")">Cancel</HButton>
+            </div>
+        </div>
+    </HWidget>
+</HModalBackDrop>
+
+@code {
+    [Parameter] public string IconName { get; set; } = "fa-circle-check";
+    [Parameter] public RenderFragment Title { get; set; }
+    [Parameter] public RenderFragment ChildContent { get; set; }
+    [Parameter] public EventCallback<OperationResult> OnUserFeedback { get; set; }
+    HModalBackDrop modalBackDrop;
+    OperationResult dialogResult = false;
+}

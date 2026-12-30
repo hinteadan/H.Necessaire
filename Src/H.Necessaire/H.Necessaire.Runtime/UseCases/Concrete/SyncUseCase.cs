@@ -24,8 +24,11 @@ namespace H.Necessaire.Runtime
 
         public async Task<OperationResult<SyncResponse>[]> Sync(SyncRequest[] syncRequests)
         {
-            return
-                await Task.WhenAll(syncRequests.Select(SyncRequest));
+            using ((await EnsureAuthenticationOnExternalCallOnly().ThrowOnFailOrReturn()).Scope())
+            {
+                return
+                    await Task.WhenAll(syncRequests.Select(SyncRequest));
+            }
         }
 
         private async Task<OperationResult<SyncResponse>> SyncRequest(SyncRequest syncRequest)

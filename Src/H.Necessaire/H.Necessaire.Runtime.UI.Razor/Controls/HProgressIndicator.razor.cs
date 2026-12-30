@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace H.Necessaire.Runtime.UI.Razor.Controls
 {
-    public partial class HProgressIndicator : HRazorComponentBase, IDisposable
+    public partial class HProgressIndicator : HRazorComponentBase
     {
         [Parameter] public NumberInterval ProgressInterval { get; set; } = NumberInterval.Percent;
         [Parameter] public double ProgressValue { get; set; } = 0;
@@ -32,7 +32,7 @@ namespace H.Necessaire.Runtime.UI.Razor.Controls
                 RunSelfRefresh().DontWait();
             }
         }
-        public void Dispose()
+        public override void Dispose()
         {
             if (autoRefreshPeriodicTimerCts is not null)
             {

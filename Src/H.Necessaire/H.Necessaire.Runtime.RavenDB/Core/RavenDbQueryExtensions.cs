@@ -125,9 +125,9 @@ namespace H.Necessaire.Runtime.RavenDB.Core
             string @opertor
                 = filterToStoreMapping?.ContainsKey(filterPropertyInfo.Name) == true
                 ? filterToStoreMapping[filterPropertyInfo.Name].ID
-                : (filterPropertyInfo.Name.Is("FromInclusive") || filterPropertyInfo.Name.StartsWith("Min", StringComparison.InvariantCultureIgnoreCase))
+                : (filterPropertyInfo.Name.Is("FromInclusive") || filterPropertyInfo.Name.StartsWith("Min", StringComparison.OrdinalIgnoreCase))
                 ? ">="
-                : (filterPropertyInfo.Name.Is("ToInclusive") || filterPropertyInfo.Name.StartsWith("Max", StringComparison.InvariantCultureIgnoreCase))
+                : (filterPropertyInfo.Name.Is("ToInclusive") || filterPropertyInfo.Name.StartsWith("Max", StringComparison.OrdinalIgnoreCase))
                 ? "<="
                 : filterPropertyInfo.Name.Is("From")
                 ? ">"
@@ -172,12 +172,12 @@ namespace H.Necessaire.Runtime.RavenDB.Core
 
         private static string ToRavenDbPropertyName(this string propertyName)
         {
-            if (propertyName.EndsWith("statuses", StringComparison.InvariantCultureIgnoreCase))
+            if (propertyName.EndsWith("statuses", StringComparison.OrdinalIgnoreCase))
                 return propertyName.Substring(0, propertyName.Length - 2);
 
-            if (propertyName.StartsWith("Min", StringComparison.InvariantCultureIgnoreCase))
+            if (propertyName.StartsWith("Min", StringComparison.OrdinalIgnoreCase))
                 propertyName = propertyName.Substring(3);
-            if (propertyName.StartsWith("Max", StringComparison.InvariantCultureIgnoreCase))
+            if (propertyName.StartsWith("Max", StringComparison.OrdinalIgnoreCase))
                 propertyName = propertyName.Substring(3);
 
             string result = propertyName.Singularize();

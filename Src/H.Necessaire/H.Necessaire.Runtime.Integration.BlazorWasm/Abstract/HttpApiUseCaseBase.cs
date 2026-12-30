@@ -34,8 +34,8 @@ namespace H.Necessaire.Runtime.Integration.BlazorWasm.Abstract
         {
             string result = GetType().Name;
 
-            if (result.EndsWith("UseCase", StringComparison.InvariantCultureIgnoreCase))
-                result = result.Substring(0, result.Length - 7/*"UseCase".Length*/);
+            if (result.EndsWith("UseCase", StringComparison.OrdinalIgnoreCase))
+                result = result.Substring(0, result.Length - "UseCase".Length);
 
             return result;
         }
@@ -83,6 +83,24 @@ namespace H.Necessaire.Runtime.Integration.BlazorWasm.Abstract
 
             return httpRequest;
         }
+
+        protected async Task<OperationResult<HttpRequestMessage>> BuildHttpRequestWithAuth(AuthInfo auth, HttpMethod httpMethod, string url, HttpContent content = null)
+        {
+            var httpRequest = new HttpRequestMessage(httpMethod, url);
+
+            if (auth != null && auth.Chk(x => x.AccessToken.IsNotEmpty() && x.AccessTokenType.IsNotEmpty(), "Access token is invalid or of unknown type"))
+            {
+                await httpRequest.DecorateWithAuth(auth.AccessTokenType, auth.AccessToken).LogError(log, "httpRequest.DecorateWithAuth");
+            }
+
+            if (content != null)
+                httpRequest.Content = content;
+
+            return httpRequest;
+        }
+
+        protected async Task<OperationResult<HttpRequestMessage>> BuildHttpRequestWithAuthFromContextIfAny(HttpMethod httpMethod, string url, HttpContent content = null)
+            => await BuildHttpRequestWithAuth(SecurityContext.Current?.Auth, httpMethod, url, content);
 
         protected HttpContent JsonContent<T>(T data)
             => new StringContent(data.ToJsonObject(), encoding: null, "application/json");

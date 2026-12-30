@@ -159,7 +159,7 @@ namespace H.Necessaire.Runtime.QdActions.Processors
                     Version = (os.Success ? os.Match.Version : parseResult.Match.Os?.Version),
                 }.And(x =>
                 {
-                    bool isWindows = string.Equals(x.ShortName, "win", StringComparison.InvariantCultureIgnoreCase);
+                    bool isWindows = string.Equals(x.ShortName, "win", StringComparison.OrdinalIgnoreCase);
                     x.Version = !isWindows ? x.Version : x.Version == "10" ? "10+" : x.Version;
                     result.Device.Type = result.Device.Type >= RuntimeDeviceType.Desktop && isWindows ? RuntimeDeviceType.DesktopWindows : result.Device.Type;
                     x.IsWindows = isWindows;

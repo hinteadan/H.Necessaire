@@ -77,9 +77,9 @@ namespace H.Necessaire.Runtime.Google.FirestoreDB.Core
             string @opertor
                 = filterToStoreMapping?.ContainsKey(filterProperty.Name) == true
                 ? filterToStoreMapping[filterProperty.Name].ID
-                : (filterProperty.Name.Is("FromInclusive") || filterProperty.Name.StartsWith("Min", StringComparison.InvariantCultureIgnoreCase))
+                : (filterProperty.Name.Is("FromInclusive") || filterProperty.Name.StartsWith("Min", StringComparison.OrdinalIgnoreCase))
                 ? ">="
-                : (filterProperty.Name.Is("ToInclusive") || filterProperty.Name.StartsWith("Max", StringComparison.InvariantCultureIgnoreCase))
+                : (filterProperty.Name.Is("ToInclusive") || filterProperty.Name.StartsWith("Max", StringComparison.OrdinalIgnoreCase))
                 ? "<="
                 : filterProperty.Name.Is("From")
                 ? ">"
@@ -97,12 +97,12 @@ namespace H.Necessaire.Runtime.Google.FirestoreDB.Core
 
         private static string ConstructStorePropertyName(string propertyName)
         {
-            if (propertyName.EndsWith("statuses", StringComparison.InvariantCultureIgnoreCase))
+            if (propertyName.EndsWith("statuses", StringComparison.OrdinalIgnoreCase))
                 return propertyName.Substring(0, propertyName.Length - 2);
 
-            if (propertyName.StartsWith("Min", StringComparison.InvariantCultureIgnoreCase))
+            if (propertyName.StartsWith("Min", StringComparison.OrdinalIgnoreCase))
                 propertyName = propertyName.Substring(3);
-            if (propertyName.StartsWith("Max", StringComparison.InvariantCultureIgnoreCase))
+            if (propertyName.StartsWith("Max", StringComparison.OrdinalIgnoreCase))
                 propertyName = propertyName.Substring(3);
 
             string result = propertyName.Singularize();

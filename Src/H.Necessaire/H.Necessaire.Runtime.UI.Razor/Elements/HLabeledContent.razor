@@ -1,0 +1,15 @@
+﻿@inherits HRazorComponentBase
+
+<div class="h-necessaire @nameof(HLabeledContent) flex-node @Classes" style="@Styles">
+    <div class="@nameof(HLabeledContent)-Label-Chrome flex h-txt info smaller wrp">
+        @Label
+    </div>
+    <div class="@nameof(HLabeledContent)-Content-Chrome flex-node">
+        @ChildContent
+    </div>
+</div>
+
+@code {
+    [Parameter] public RenderFragment Label { get; set; }
+    [Parameter] public RenderFragment ChildContent { get; set; }
+}

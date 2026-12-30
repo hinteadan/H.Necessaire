@@ -24,6 +24,10 @@ namespace H.Necessaire.Runtime.Security.Managers.Concrete
             if (!result.IsSuccessful)
                 return result;
 
+            //We make sure ironmen are not injected
+            //They must come either from the ironmen provider or by explictly being set in storage
+            userInfo.Notes = userInfo.Notes?.Remove(x => x.ID == "X-H.Necessaire-IsIronMan");
+
             await
                 new Func<Task>(async () =>
                 {

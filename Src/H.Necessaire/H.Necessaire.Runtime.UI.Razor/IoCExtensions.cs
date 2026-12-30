@@ -22,7 +22,7 @@ namespace H.Necessaire.Runtime.UI.Razor
 
             services.AddScoped<HJs>();
             services.AddIndexedDbService();
-            services.AddIndexedDb("HNecessaireCore", objectStores: ["HsConsumerIdentity"]);
+            services.AddIndexedDb("HNecessaireCore", objectStores: ["HsConsumerIdentity", "HsSecurityContext"], version: 2);
 
             ImADependencyRegistry registry = hRazorApp?.DependencyRegistry ?? HRazorApp.Default.DependencyRegistry;
             registry.WithRazorRuntime(hRazorApp, isHttpClientCooklessCertless);

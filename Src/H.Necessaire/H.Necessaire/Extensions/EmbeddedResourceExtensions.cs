@@ -24,7 +24,7 @@ namespace H.Necessaire
                             = embeddedResourceNamesCacheDictionary
                             .GetOrAdd(assembly.FullName, key => assembly.GetManifestResourceNames())
                             .FirstOrDefault(
-                                x => x.EndsWith(embeddedResourceName, StringComparison.InvariantCultureIgnoreCase)
+                                x => x.EndsWith(embeddedResourceName, StringComparison.OrdinalIgnoreCase)
                             );
                     }
                 ).TryOrFailWithGrace();

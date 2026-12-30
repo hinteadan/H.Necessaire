@@ -22,8 +22,8 @@ namespace H.Necessaire
                 PerComponent?.LastOrDefault(
                     cfg => !string.IsNullOrWhiteSpace(cfg?.Component)
                     && (
-                        (component?.StartsWith(cfg.Component, StringComparison.InvariantCultureIgnoreCase) ?? false)
-                        || (component?.EndsWith(cfg.Component, StringComparison.InvariantCultureIgnoreCase) ?? false)
+                        (component?.StartsWith(cfg.Component, StringComparison.OrdinalIgnoreCase) ?? false)
+                        || (component?.EndsWith(cfg.Component, StringComparison.OrdinalIgnoreCase) ?? false)
                     )
                 )?.EnabledLevels
                 ?? EnabledLevels

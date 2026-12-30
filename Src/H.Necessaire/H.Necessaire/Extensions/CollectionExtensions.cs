@@ -242,7 +242,7 @@ namespace H.Necessaire
             return
                 notes
                 ?.FirstOrDefault(
-                    x => string.Equals(id, x.ID, ignoreCase ? StringComparison.InvariantCultureIgnoreCase : StringComparison.InvariantCulture)
+                    x => string.Equals(id, x.ID, ignoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.InvariantCulture)
                 )
                 .Value;
         }

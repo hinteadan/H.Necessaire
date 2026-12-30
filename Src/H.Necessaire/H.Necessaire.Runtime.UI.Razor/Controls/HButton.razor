@@ -1,9 +1,7 @@
 ﻿@using H.Necessaire.Runtime.UI.Razor.Abstracts
-@using Microsoft.JSInterop
 @inherits HRazorComponentBase
-@rendermode InteractiveAuto
 
-<button class="h-necessaire @nameof(HButton) h-btn @GetCssClassForRole() h-crs-point @(IsBusy ? "dsbl" : null) @Classes" style="@Styles" data-action-tag="@ActionTag" @onclick=TriggerClick disabled="@(IsBusy ? "disabled" : null)">
+<button type="@Type" class="h-necessaire @nameof(HButton) h-btn @GetCssClassForRole() h-crs-point @((IsDisabled || IsBusy) ? "dsbl" : null) @Classes" style="@Styles" data-action-tag="@ActionTag" @onclick=TriggerClick disabled="@((IsDisabled || IsBusy) ? "disabled" : null)">
     @ChildContent
 </button>
 
@@ -12,19 +10,17 @@
     [Parameter] public string ActionTag { get; set; }
     [Parameter] public EventCallback OnClick { get; set; }
     [Parameter] public UIRole Role { get; set; } = UIRole.Unspecified;
-
-    [Parameter] public string Classes { get; set; }
-    [Parameter] public string Styles { get; set; }
+    [Parameter] public string Type { get; set; } = "button";
+    [Parameter] public bool IsDisabled { get; set; } = false;
 
     async Task TriggerClick()
     {
-        if (IsBusy)
+        if (IsDisabled || IsBusy)
             return;
 
-        using (BusyScope())
-        {
-            await HSafe.Run(async () => await OnClick.InvokeAsync()).LogError(log, ActionTag.IfEmpty($"{nameof(HButton)}.TriggerClick()"));
-        }
+        using var _s = BusyScope();
+
+        await HSafe.Run(async () => await OnClick.InvokeAsync()).LogError(log, ActionTag.IfEmpty($"{nameof(HButton)}.TriggerClick()"));
     }
 
     string GetCssClassForRole()

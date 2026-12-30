@@ -1,0 +1,27 @@
+﻿@inherits HRazorComponentBase
+
+<form class="h-necessaire @nameof(HLoginForm) flex-node @Classes" style="@Styles" @onsubmit="HandleSubmit">
+    <fieldset disabled="@(IsBusy ? "disabled" : null)" style="display: contents;">
+        <HLabeledContent Label=@("Username or Email".Render())>
+            <HTextInput IsFocusedOnLoad="true" Placeholder="Username or Email" Value="@user" OnValueChanged="x => user = x" />
+        </HLabeledContent>
+        <HLabeledContent Label=@("Password".Render())>
+            <HPasswordInput Placeholder="Password" Value="@pass" OnValueChanged="x => pass = x" />
+        </HLabeledContent>
+        <HButton IsDisabled="@IsBusy" Type="submit" Role="UIRole.Success">Login</HButton>
+    </fieldset>
+</form>
+
+@code {
+    [Parameter] public EventCallback<LoginCommand> OnLoginSubmit { get; set; }
+    string user = null;
+    string pass = null;
+    async Task HandleSubmit()
+    {
+        if (IsBusy) return;
+
+        using var _s = BusyScope();
+
+        await OnLoginSubmit.InvokeAsync(new LoginCommand { Username = user, Password = pass });
+    }
+}

@@ -75,14 +75,14 @@ namespace H.Necessaire.Runtime.Security.Managers.Concrete
             if (ironMan != null && string.IsNullOrWhiteSpace(ironManPassword))
                 return OperationResult.Fail("Invalid Credentials").WithoutPayload<SecurityContext>();
 
-            string passwordHash = ironMan != null ? null : await userPassCache.GetOrAdd(string.Join("", "H.Necessaire.Runtime.Security.Managers.Concrete.SecurityManager.Username:", username.ToLowerInvariant()), async id => (await userCredentialsStorageResource.GetPasswordFor(user.ID)).ToCacheableItem(id, userInfoAndPassCacheDuration).DontSlideExpiration());
+            string passwordHash = ironMan != null ? null : await userPassCache.GetOrAdd(BuildPasswordCacheID(username), async id => (await userCredentialsStorageResource.GetPasswordFor(user.ID)).ToCacheableItem(id, userInfoAndPassCacheDuration).DontSlideExpiration());
 
             if (ironMan == null && string.IsNullOrWhiteSpace(passwordHash))
                 return OperationResult.Fail("Invalid Credentials").WithoutPayload<SecurityContext>();
 
             OperationResult matchResult =
                 ironMan != null
-                ? (new OperationResult { IsSuccessful = string.Equals(ironManPassword, password, StringComparison.InvariantCulture) }.And(x => x.Reason = x.IsSuccessful ? null : "Invalid username or password"))
+                ? (new OperationResult { IsSuccessful = string.Equals(ironManPassword, password, StringComparison.Ordinal) }.And(x => x.Reason = x.IsSuccessful ? null : "Invalid username or password"))
                 : (await hasher.VerifyMatch(password, SecuredHash.TryParse(passwordHash).ThrowOnFailOrReturn()));
 
             if (!matchResult.IsSuccessful)
@@ -112,6 +112,9 @@ namespace H.Necessaire.Runtime.Security.Managers.Concrete
                     onFail: ex => result = OperationResult.Fail(ex)
                 );
 
+            if (result)
+                await userPassCache.Clear(BuildPasswordCacheID(userInfo.Username));
+
             return result;
         }
 
@@ -138,6 +141,11 @@ namespace H.Necessaire.Runtime.Security.Managers.Concrete
                         AccessTokenValidFor = totp.ValidFor ?? TimeSpan.Zero,
                     },
                 };
+        }
+
+        static string BuildPasswordCacheID(string username)
+        {
+            return string.Join("", "H.Necessaire.Runtime.Security.Managers.Concrete.SecurityManager.Username:", username.ToLowerInvariant());
         }
     }
 }

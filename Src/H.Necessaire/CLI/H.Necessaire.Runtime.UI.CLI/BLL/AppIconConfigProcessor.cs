@@ -26,7 +26,7 @@ namespace H.Necessaire.Runtime.UI.CLI.BLL
                 return;
 
             string csProj
-                = appName.EndsWith(".csproj", StringComparison.InvariantCultureIgnoreCase)
+                = appName.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase)
                 ? appName
                 : $"{appName}.csproj"
                 ;
@@ -95,7 +95,7 @@ namespace H.Necessaire.Runtime.UI.CLI.BLL
             TaggedValue<FileInfo>[] result = new TaggedValue<FileInfo>[2];
 
             string csProj
-                = appName.EndsWith(".csproj", StringComparison.InvariantCultureIgnoreCase)
+                = appName.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase)
                 ? appName
                 : $"{appName}.csproj"
                 ;

@@ -1,7 +1,6 @@
 ﻿@using H.Necessaire.Runtime.UI.Razor.Abstracts
 @inherits HRazorComponentBase
 @implements IStringIdentity
-@implements IDisposable
 
 <HProgressIndicator ID="@ID"
                     Classes="@Classes"
@@ -19,8 +18,6 @@
 
     @code {
     [Parameter] public string ID { get; set; }
-    [Parameter] public string Classes { get; set; }
-    [Parameter] public string Styles { get; set; }
 
     [Parameter] public string MinWidth { get; set; } = "100px";
     [Parameter] public string ProgressBarThickness { get; set; } = "3px";
@@ -42,7 +39,7 @@
         ProgressReporter.OnProgress += OnProgress;
     }
 
-    public void Dispose()
+    public override void Dispose()
     {
         if (ProgressReporter is null)
             return;

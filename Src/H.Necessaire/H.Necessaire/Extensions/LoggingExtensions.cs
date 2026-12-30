@@ -81,7 +81,7 @@ namespace H.Necessaire
                 return null;
 
             stackTraceLine = stackTraceLine.Trim();
-            if (stackTraceLine.StartsWith("at", StringComparison.InvariantCultureIgnoreCase))
+            if (stackTraceLine.StartsWith("at", StringComparison.OrdinalIgnoreCase))
                 stackTraceLine = stackTraceLine.Substring(2).Trim();
 
             return stackTraceLine;
@@ -92,7 +92,7 @@ namespace H.Necessaire
             if (stackTraceLine.IsEmpty())
                 return true;
 
-            if (stackTraceLine.In(ignorableLinesStartMarkers, (line, marker) => line.StartsWith(marker, StringComparison.InvariantCultureIgnoreCase)))
+            if (stackTraceLine.In(ignorableLinesStartMarkers, (line, marker) => line.StartsWith(marker, StringComparison.OrdinalIgnoreCase)))
                 return true;
 
             return false;

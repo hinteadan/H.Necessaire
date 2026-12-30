@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -112,8 +113,14 @@ namespace H.Necessaire
 
         public static long ToUnixTimestamp(this DateTime date)
         {
-            TimeSpan t = (date.ToUniversalTime() - UnixEpoch);
+            TimeSpan t = (date.EnsureUtc() - UnixEpoch);
             return (long)(t.TotalMilliseconds + 0.5);
+        }
+
+        public static long ToUnixTimestampInSeconds(this DateTime date)
+        {
+            TimeSpan t = (date.EnsureUtc() - UnixEpoch);
+            return (long)(t.TotalSeconds + 0.5);
         }
 
         public static DateTime UnixTimeStampToDateTime(this long unixTimeStamp)
@@ -301,7 +308,7 @@ namespace H.Necessaire
                 return fallbackValue;
 
             double parseResult;
-            if (double.TryParse(rawValue, out parseResult))
+            if (double.TryParse(rawValue, NumberStyles.Float, CultureInfo.InvariantCulture, out parseResult))
                 return parseResult;
 
             return fallbackValue;
@@ -313,7 +320,7 @@ namespace H.Necessaire
                 return fallbackValue;
 
             decimal parseResult;
-            if (decimal.TryParse(rawValue, out parseResult))
+            if (decimal.TryParse(rawValue, NumberStyles.Float, CultureInfo.InvariantCulture, out parseResult))
                 return parseResult;
 
             return fallbackValue;
@@ -325,6 +332,14 @@ namespace H.Necessaire
                 (dateTime >= (from ?? DateTime.MinValue))
                 &&
                 (dateTime <= (to ?? DateTime.MaxValue));
+        }
+
+        public static bool IsBetween(this DateTime dateTime, DateTime? from, DateTime? to)
+        {
+            return
+                (dateTime >= (from ?? DateTime.MinValue))
+                &&
+                (dateTime < (to ?? DateTime.MaxValue));
         }
 
         public static T RefTo<T>(this T data, out T refVar)
@@ -712,7 +727,7 @@ namespace H.Necessaire
 
         public static bool Is(this string stringValue, string comparedTo, bool isCaseSensitive = false)
         {
-            return string.Equals(stringValue, comparedTo, isCaseSensitive ? StringComparison.InvariantCulture : StringComparison.InvariantCultureIgnoreCase);
+            return string.Equals(stringValue, comparedTo, isCaseSensitive ? StringComparison.InvariantCulture : StringComparison.OrdinalIgnoreCase);
         }
 
         public static bool IsEmpty(this string stringValue, bool isWhitespaceConsideredEmpty = true)

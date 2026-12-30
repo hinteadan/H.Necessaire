@@ -5,11 +5,13 @@ namespace H.Necessaire
 {
     public class SecurityContext
     {
+        public static SecurityContext Current => CallContext<SecurityContext>.GetData(CallContextKey.SecurityContext);
+
         public UserInfo User { get; set; }
         public AuthInfo Auth { get; set; }
         public Role[] Roles { get; set; } = new Role[0];
 
-        public Permission[] EffectivePermissions => FlattenPermissions();
+        public Permission[] EffectivePermissions() => FlattenPermissions();
 
         public bool HasPermission(Guid id, PermissionLevel permissionLevel = PermissionLevel.Locked)
         {

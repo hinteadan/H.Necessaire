@@ -1,0 +1,105 @@
+﻿@inherits HRazorComponentBase
+
+@if (userFeedbackType == UserFeedbackType.Alert)
+{
+    <HAlertDialog OnClosed="async () => { userFeedbackType = UserFeedbackType.None; await alertOptions.Complete(); }" IconName="@alertOptions.IconName" Title="@alertOptions.Title" ChildContent="@alertOptions.Message" />
+}
+
+@if (userFeedbackType == UserFeedbackType.Confirm)
+{
+    <HConfirmDialog OnUserFeedback="async confirmResult => { userFeedbackType = UserFeedbackType.None; await confirmOptions.Complete(confirmResult); }" IconName="@confirmOptions.IconName" Title="@confirmOptions.Title" ChildContent="@confirmOptions.Message" />
+}
+
+
+@code {
+    static HUserFeedback userFeedback;
+
+    public static async Task Alert(RenderFragment message, RenderFragment title = null, string iconName = "fa-circle-exclamation") => await (userFeedback?.ShowAlert(message, title, iconName) ?? Task.CompletedTask);
+    public static async Task Alert(RenderFragment message, string title = null, string iconName = "fa-circle-exclamation") => await (userFeedback?.ShowAlert(message, title, iconName) ?? Task.CompletedTask);
+    public static async Task Alert(string message, string title = null, string iconName = "fa-circle-exclamation") => await (userFeedback?.ShowAlert(message, title, iconName) ?? Task.CompletedTask);
+
+    public static async Task<OperationResult> Confirm(RenderFragment message, RenderFragment title = null, string iconName = "fa-circle-check") => await (userFeedback?.ShowConfirm(message, title, iconName) ?? OperationResult.Fail("User Feedback not initialized yet").AsTask());
+    public static async Task<OperationResult> Confirm(RenderFragment message, string title = null, string iconName = "fa-circle-check") => await (userFeedback?.ShowConfirm(message, title, iconName) ?? OperationResult.Fail("User Feedback not initialized yet").AsTask());
+    public static async Task<OperationResult> Confirm(string message, string title = null, string iconName = "fa-circle-check") => await (userFeedback?.ShowConfirm(message, title, iconName) ?? OperationResult.Fail("User Feedback not initialized yet").AsTask());
+
+    readonly SemaphoreSlim userFeedbackSemaphore = new SemaphoreSlim(1, 1);
+    UserFeedbackType userFeedbackType = UserFeedbackType.None;
+    protected override async Task Initialize()
+    {
+        await base.Initialize();
+        userFeedback = this;
+    }
+
+    AlertOptions alertOptions;
+    async Task ShowAlert(RenderFragment message, RenderFragment title = null, string iconName = "fa-circle-exclamation")
+        => await ShowUserFeedback(async () =>
+        {
+            alertOptions = new AlertOptions { Message = message, Title = title, IconName = iconName };
+            userFeedbackType = UserFeedbackType.Alert;
+            StateHasChanged();
+            await alertOptions.CompletionTask;
+        });
+    async Task ShowAlert(RenderFragment message, string title = null, string iconName = "fa-circle-exclamation")
+        => await ShowAlert(message, title.Render(), iconName);
+    async Task ShowAlert(string message, string title = null, string iconName = "fa-circle-exclamation")
+        => await ShowAlert(message.Render(), title, iconName);
+
+
+    ConfirmOptions confirmOptions;
+    async Task<OperationResult> ShowConfirm(RenderFragment message, RenderFragment title = null, string iconName = "fa-circle-check")
+        => await ShowUserFeedback(async () =>
+        {
+            confirmOptions = new ConfirmOptions { Message = message, Title = title, IconName = iconName };
+            userFeedbackType = UserFeedbackType.Confirm;
+            StateHasChanged();
+            return await confirmOptions.CompletionTask;
+        });
+    async Task<OperationResult> ShowConfirm(RenderFragment message, string title = null, string iconName = "fa-circle-check")
+        => await ShowConfirm(message, title.Render(), iconName);
+    async Task<OperationResult> ShowConfirm(string message, string title = null, string iconName = "fa-circle-check")
+        => await ShowConfirm(message.Render(), title, iconName);
+
+
+
+    async Task<TResult> ShowUserFeedback<TResult>(Func<Task<TResult>> userFeedbackEnabler)
+    {
+        await userFeedbackSemaphore.WaitAsync();
+        using var _s = new ScopedRunner(null, _ => userFeedbackSemaphore.Release());
+
+        return await userFeedbackEnabler();
+    }
+    async Task ShowUserFeedback(Func<Task> userFeedbackEnabler)
+        => await ShowUserFeedback<bool>(async () => { await userFeedbackEnabler(); return true; });
+
+
+    enum UserFeedbackType
+    {
+        None,
+        Alert,
+        Confirm,
+    }
+
+    class AlertOptions
+    {
+        readonly TaskCompletionSource tsc = new();
+
+        public string IconName { get; set; } = "fa-circle-exclamation";
+        public RenderFragment Title { get; set; }
+        public RenderFragment Message { get; set; }
+
+        public Task CompletionTask => tsc.Task;
+        public Task Complete() { tsc.TrySetResult(); return Task.CompletedTask; }
+    }
+
+    class ConfirmOptions
+    {
+        readonly TaskCompletionSource<OperationResult> tsc = new();
+
+        public string IconName { get; set; } = "fa-circle-check";
+        public RenderFragment Title { get; set; }
+        public RenderFragment Message { get; set; }
+
+        public Task<OperationResult> CompletionTask => tsc.Task;
+        public Task Complete(OperationResult confirmResult) { tsc.TrySetResult(confirmResult); return Task.CompletedTask; }
+    }
+}

@@ -34,7 +34,7 @@ namespace H.Necessaire.Runtime.Security.Resources.Concrete
 
             if (filter?.Usernames?.Any() ?? false)
             {
-                result = result.Where(x => x.Username.In(filter.Usernames, (a, b) => string.Equals(a, b, StringComparison.InvariantCultureIgnoreCase)));
+                result = result.Where(x => x.Username.In(filter.Usernames, (a, b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase)));
             }
 
             result = result.ApplySortAndPageFilterIfAny(filter);

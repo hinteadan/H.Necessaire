@@ -14,10 +14,13 @@ namespace H.Necessaire
 
         [DataMember(Name = "aud")] public string Audience { get; set; } = "H.Necessaire Consumer";
 
-        [DataMember(Name = "exp")] public DateTime? ValidUntil { get; set; }
+        [DataMember(Name = "ValidUntil")] public DateTime? ValidUntil { get; set; }
+        [DataMember(Name = "exp")] public long? EXP => ValidUntil?.ToUnixTimestampInSeconds();
 
-        [DataMember(Name = "nbf")] public DateTime? ValidFrom { get; set; }
+        [DataMember(Name = "ValidFrom")] public DateTime? ValidFrom { get; set; }
+        [DataMember(Name = "nbf")] public long? NBF => ValidFrom?.ToUnixTimestampInSeconds();
 
-        [DataMember(Name = "iat")] public DateTime? IssuedAt { get; set; } = DateTime.UtcNow;
+        [DataMember(Name = "IssuedAt")] public DateTime? IssuedAt { get; set; } = DateTime.UtcNow;
+        [DataMember(Name = "iat")] public long? IAT => IssuedAt?.ToUnixTimestampInSeconds();
     }
 }

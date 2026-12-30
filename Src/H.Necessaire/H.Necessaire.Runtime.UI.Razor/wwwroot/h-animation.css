@@ -32,7 +32,7 @@
     }
 }
 
-@keyframes h-anmt-side-modal-backdrop-fade-in {
+@keyframes h-anmt-modal-backdrop-fade-in {
     from {
         backdrop-filter: blur(0px);
         opacity: 0;
@@ -44,7 +44,7 @@
     }
 }
 
-@keyframes h-anmt-side-modal-backdrop-fade-out {
+@keyframes h-anmt-modal-backdrop-fade-out {
     from {
         backdrop-filter: blur(10px);
         opacity: 1;
@@ -88,16 +88,16 @@
     animation-fill-mode: forwards;
 }
 
-.h-anmt-side-modal-backdrop-fade-in {
-    animation-name: h-anmt-side-modal-backdrop-fade-in;
+.h-anmt-modal-backdrop-fade-in {
+    animation-name: h-anmt-modal-backdrop-fade-in;
     animation-duration: .17s;
     animation-direction: normal;
     animation-timing-function: ease-out;
     animation-fill-mode: forwards;
 }
 
-.h-anmt-side-modal-backdrop-fade-out {
-    animation-name: h-anmt-side-modal-backdrop-fade-out;
+.h-anmt-modal-backdrop-fade-out {
+    animation-name: h-anmt-modal-backdrop-fade-out;
     animation-duration: .17s;
     animation-direction: normal;
     animation-timing-function: ease-in;

@@ -72,7 +72,7 @@ namespace H.Necessaire.Runtime.Resources.Concrete
                         = entityStorageFolder
                         .EnumerateFiles()
                         .SingleOrDefault(
-                            f => f.Name.StartsWith(id.ToString(), StringComparison.InvariantCultureIgnoreCase)
+                            f => f.Name.StartsWith(id.ToString(), StringComparison.OrdinalIgnoreCase)
                         );
 
                     if (dataFile != null)
@@ -205,27 +205,27 @@ namespace H.Necessaire.Runtime.Resources.Concrete
 
             if (filter?.Names?.Any(x => !string.IsNullOrWhiteSpace(x)) ?? false)
             {
-                result = result.Where(x => x.Name.In(filter.Names.Where(n => !string.IsNullOrWhiteSpace(n)), (name, filterName) => name?.IndexOf(filterName, StringComparison.InvariantCultureIgnoreCase) >= 0));
+                result = result.Where(x => x.Name.In(filter.Names.Where(n => !string.IsNullOrWhiteSpace(n)), (name, filterName) => name?.IndexOf(filterName, StringComparison.OrdinalIgnoreCase) >= 0));
             }
 
             if (filter?.FormatIDs?.Any() == true)
             {
-                result = result.Where(x => x.Format != null && x.Format.ID.In(filter.FormatIDs, (a, b) => string.Equals(a, b, StringComparison.InvariantCultureIgnoreCase)));
+                result = result.Where(x => x.Format != null && x.Format.ID.In(filter.FormatIDs, (a, b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase)));
             }
 
             if (filter?.FormatExtensions?.Any() == true)
             {
-                result = result.Where(x => x.Format != null && x.Format.Extension.In(filter.FormatExtensions, (a, b) => string.Equals(a, b, StringComparison.InvariantCultureIgnoreCase)));
+                result = result.Where(x => x.Format != null && x.Format.Extension.In(filter.FormatExtensions, (a, b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase)));
             }
 
             if (filter?.FormatMimeTypes?.Any() == true)
             {
-                result = result.Where(x => x.Format != null && x.Format.MimeType.In(filter.FormatMimeTypes, (a, b) => string.Equals(a, b, StringComparison.InvariantCultureIgnoreCase)));
+                result = result.Where(x => x.Format != null && x.Format.MimeType.In(filter.FormatMimeTypes, (a, b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase)));
             }
 
             if (filter?.FormatEncodings?.Any() == true)
             {
-                result = result.Where(x => x.Format != null && x.Format.Encoding.In(filter.FormatEncodings, (a, b) => string.Equals(a, b, StringComparison.InvariantCultureIgnoreCase)));
+                result = result.Where(x => x.Format != null && x.Format.Encoding.In(filter.FormatEncodings, (a, b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase)));
             }
 
             if (filter?.Notes?.Any() == true)
@@ -233,9 +233,9 @@ namespace H.Necessaire.Runtime.Resources.Concrete
                 result = result.Where(x => x.Notes?.Any(noteToCheck =>
                     filter.Notes.Any(
                         filterNote =>
-                            string.Equals(noteToCheck.ID, filterNote.ID, StringComparison.InvariantCultureIgnoreCase)
+                            string.Equals(noteToCheck.ID, filterNote.ID, StringComparison.OrdinalIgnoreCase)
                             &&
-                            string.Equals(noteToCheck.Value, filterNote.Value, StringComparison.InvariantCultureIgnoreCase)
+                            string.Equals(noteToCheck.Value, filterNote.Value, StringComparison.OrdinalIgnoreCase)
                 )) == true);
             }
 

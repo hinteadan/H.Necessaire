@@ -1,0 +1,48 @@
+﻿@inherits HRazorComponentBase
+
+<div class="h-necessaire @nameof(HUserAvatar) flex-node cnt-c itm-c @Classes" style="@Styles">
+    <HImage Url="@gravatarUrl" Width="@AvatarSize" Height="@AvatarSize" Classes="@($"{(AvatarSize.IsEmpty() ? "flex-node" : "")}")" Styles="@("border-radius: 50%; background-size: cover;")" />
+</div>
+
+@code {
+    [Parameter] public string AvatarSize { get; set; }
+    [Parameter] public string Email { get; set; }
+
+    ImAHasherEngine md5Hasher;
+    string emailHash = null;
+    string gravatarUrl = null;
+    const int defaultGravatarImageRequestedSize = 200;
+    protected override void ReferDependencies()
+    {
+        base.ReferDependencies();
+
+        md5Hasher = Get<HasherFactory>().GetHasher(HasherFactory.MD5Hasher).ThrowOnFailOrReturn();
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+
+        emailHash = await CalculateGravatarEmailHash(Email);
+        gravatarUrl = $"https://www.gravatar.com/avatar/{emailHash}?s={GetGravatarImageRequestedSize()}&d=robohash";
+    }
+
+    int GetGravatarImageRequestedSize()
+    {
+        if (AvatarSize.IsEmpty())
+            return defaultGravatarImageRequestedSize;
+
+        if (AvatarSize.EndsWith("px", StringComparison.OrdinalIgnoreCase))
+            return (int)Math.Ceiling(AvatarSize.SafeRead(x => x.Substring(0, x.Length - "px".Length).ParseToDoubleOrFallbackTo(defaultGravatarImageRequestedSize).Value, defaultGravatarImageRequestedSize));
+
+        return defaultGravatarImageRequestedSize;
+    }
+
+    async Task<string> CalculateGravatarEmailHash(string emailAddress)
+    {
+        if (string.IsNullOrWhiteSpace(emailAddress))
+            return null;
+
+        return (await md5Hasher.Hash(emailAddress.Trim().ToLower()))?.Hash?.ToLower();
+    }
+}

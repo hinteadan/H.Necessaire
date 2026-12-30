@@ -1,0 +1,31 @@
+﻿@inherits HRazorComponentBase
+@inject ImAVersionUseCase versionUseCase
+
+<div class="flex-item h-txt nrml" style="font-size: @Branding.Typography.FontSize.PointsCss;">
+    <div class="flex-item-h">
+        <span class="h-mrg-r">🔢</span>
+        <span class="h-txt b nowrp">v@(version.Number.ToString())</span>
+    </div>
+    <div class="flex-item-h h-mrg-up">
+        <span class="h-mrg-r">🗓️</span>
+        <span class="h-txt b nowrp">@version.Timestamp.PrintDateTimeAsOfNow()</span>
+    </div>
+    <div class="flex-item-h h-mrg-up">
+        <span class="h-mrg-r">🌿</span>
+        <span class="h-txt b nowrp">@version.Branch</span>
+    </div>
+    <div class="flex-item-h h-mrg-up">
+        <span class="h-mrg-r">📌</span>
+        <span class="h-txt b nowrp">@version.Commit</span>
+    </div>
+</div>
+
+@code {
+    H.Necessaire.Version version = H.Necessaire.Version.Unknown;
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+        version = await versionUseCase.GetCurrentVersion();
+    }
+}
