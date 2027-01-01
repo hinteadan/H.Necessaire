@@ -146,6 +146,14 @@ namespace H.Necessaire
             return result;
         }
 
+        public static PermissionClaim ToPermissionClaim(this string claim, PermissionLevel minimumRequiredLevel) => (claim, minimumRequiredLevel);
+        public static PermissionClaim ToLockedClaim(this string claim) => (claim, PermissionLevel.Locked);
+        public static PermissionClaim ToReadClaim(this string claim) => (claim, PermissionLevel.Read);
+        public static PermissionClaim ToReadAndExecuteClaim(this string claim) => (claim, PermissionLevel.ReadAndExecute);
+        public static PermissionClaim ToModifyExistingDataClaim(this string claim) => (claim, PermissionLevel.Modify);
+        public static PermissionClaim ToCreateNewDataClaim(this string claim) => (claim, PermissionLevel.Create);
+        public static PermissionClaim ToFullControlClaim(this string claim) => (claim, PermissionLevel.FullControl);
+
         static void EncodeIntegerBigEndian(BinaryWriter stream, byte[] value, bool forceUnsigned = true)
         {
             stream.Write((byte)0x02); // INTEGER

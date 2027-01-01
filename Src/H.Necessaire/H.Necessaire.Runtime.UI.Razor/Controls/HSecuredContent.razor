@@ -1,0 +1,96 @@
+﻿@using H.Necessaire.Runtime.UI.Security
+@inherits HRazorComponentBase
+
+<div class="h-necessaire @nameof(HSecuredContent) flex-node @Classes" style="@Styles">
+    @if (IsBusy)
+    {
+        <HBusyIndicator Label="Verifying auth, please wait..." />
+    }
+    else if (securityContext?.User is null || securityContext?.Auth is null)
+    {
+        @if (ContentForNotAuthenticated is not null) @ContentForNotAuthenticated
+        else
+        {
+            <div class="flex-node cnt-c itm-c">
+                <HFontIcon Color="Branding.DangerColor" IconName="fa-lock" Classes="h-txt larger" />
+                <div class="h-txt dngr h-mrg-up">
+                    This area requires authorization and the current user is anonymous
+                </div>
+                <HButton OnClick="TriggerLoginOrUserModal" Classes="h-txt small h-mrg-up">Login</HButton>
+            </div>
+        }
+    }
+    else if (!HasPermission())
+    {
+        @if (ContentForNotAuthorized is not null) @ContentForNotAuthorized
+        else
+        {
+            <div class="flex-node cnt-c itm-c">
+                <HFontIcon Color="Branding.DangerColor" IconName="fa-user-lock" Classes="h-txt larger" />
+                <div class="h-txt dngr h-mrg-up">
+                    This area is not available for the current user, it requires elevated permissions
+                </div>
+                <HButton OnClick="TriggerLoginOrUserModal" Classes="h-txt small h-mrg-up">Check current user</HButton>
+            </div>
+        }
+    }
+    else
+    {
+        @ChildContent
+    }
+</div>
+
+@if (showLoginAndUserModal)
+{
+    <HLoginAndUserInfoModal OnClosed="() => showLoginAndUserModal = false" />
+}
+
+@code {
+    [Parameter] public RenderFragment ChildContent { get; set; }
+    [Parameter] public RenderFragment ContentForNotAuthenticated { get; set; }
+    [Parameter] public RenderFragment ContentForNotAuthorized { get; set; }
+    [Parameter] public PermissionClaim[] RequiredPermissions { get; set; }
+    bool showLoginAndUserModal = false;
+    SecurityContext securityContext = null;
+    ImAnHUISecurityUseCase securityUseCase;
+    protected override void ReferAfterRenderSpecificDependencies()
+    {
+        base.ReferAfterRenderSpecificDependencies();
+        securityUseCase = Get<ImAnHUISecurityUseCase>();
+    }
+    IDisposable initializeBusyScope = null;
+    protected override async Task Initialize()
+    {
+        await base.Initialize();
+
+        initializeBusyScope = BusyScope(false, true);
+    }
+    protected override async Task InitializeUI()
+    {
+        await base.InitializeUI();
+
+        securityContext = (await securityUseCase.GetCurrentSecurityContext().LogError(log, "securityUseCase.GetCurrentSecurityContext").Return());
+
+        initializeBusyScope.Dispose();
+
+        HUIAuthInfo.OnAuthInfoChanged += OnAuthInfoChanged;
+    }
+    public override void Dispose()
+    {
+        HUIAuthInfo.OnAuthInfoChanged -= OnAuthInfoChanged;
+    }
+
+    async Task OnAuthInfoChanged(object sender, HUIAuthInfoChangedEventArgs args)
+    {
+        using var _s = BusyScope(true, true);
+
+        securityContext = (await securityUseCase.GetCurrentSecurityContext().LogError(log, "securityUseCase.GetCurrentSecurityContext").Return());
+    }
+
+    async Task TriggerLoginOrUserModal()
+    {
+        showLoginAndUserModal = true;
+    }
+
+    bool HasPermission() => securityContext?.HasPermission(RequiredPermissions) == true;
+}

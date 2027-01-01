@@ -49,7 +49,7 @@ namespace H.Necessaire
                 .All(HasPermissionClaim);
         }
 
-        private bool HasPermissionClaim(PermissionClaim permissionClaim)
+        bool HasPermissionClaim(PermissionClaim permissionClaim)
         {
             if (permissionClaim == null)
                 throw new ArgumentNullException(nameof(permissionClaim), $"{nameof(permissionClaim)} cannot be null");
@@ -63,7 +63,7 @@ namespace H.Necessaire
             );
         }
 
-        private Permission[] FlattenPermissions()
+        Permission[] FlattenPermissions()
         {
             if (!Roles?.Any() ?? true)
                 return new Permission[0];

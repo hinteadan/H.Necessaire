@@ -5,6 +5,7 @@ namespace H.Necessaire.Runtime.UI.Security
 {
     public interface ImAnHUISecurityUseCase
     {
+        Task<OperationResult<SecurityContext>> GetCurrentSecurityContext();
         Task<OperationResult<HUIAuthInfo>> VerifyExistingAuthIfAny();
         Task<OperationResult<HUIAuthInfo>> VerifyExistingAuthAndTryRefreshExpiredTokenIfAny();
         Task<OperationResult> ClearAnyExistingAuth();

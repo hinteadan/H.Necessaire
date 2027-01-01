@@ -19,6 +19,8 @@ namespace H.Necessaire.Runtime.UI.Security.Concrete
             uiSecurityContextSetter = dependencyProvider.Get<HUISecurityContextSetter>();
         }
 
+        public async Task<OperationResult<SecurityContext>> GetCurrentSecurityContext() => await VerifyCurrentAuth().LogError(log, "GetCurrentSecurityContext");
+
         public async Task<OperationResult<HUIAuthInfo>> VerifyExistingAuthIfAny()
         {
             var result = (await VerifyCurrentAuth()).Ref(out var res, out var auth).WithPayload(!res ? HUIAuthInfo.NotAuthenticated() : auth);
@@ -94,13 +96,13 @@ namespace H.Necessaire.Runtime.UI.Security.Concrete
             using (new ScopedRunner(null, _ => verifyCurrentAuthSemaphore.Release()))
             {
                 if (!(await EnsureAuthenticationType(WellKnownAccessTokenType.Bearer)).Ref(out var authRes, out UseCaseContext ctx))
-                    return authRes.WithoutPayload<SecurityContext>();
+                    return authRes.DoNotLog().WithoutPayload<SecurityContext>();
 
                 TimeSpan accessTokenValidFor = ctx?.SecurityContext?.Auth?.AccessTokenValidFor ?? TimeSpan.Zero;
                 TimeSpan accessTokenAboutToExpireSpan = accessTokenAboutToExpireDesiredSpan >= accessTokenValidFor ? TimeSpan.Zero : accessTokenAboutToExpireDesiredSpan;
 
                 if (!ctx.Chk(x => (x?.SecurityContext?.Auth?.AccessToken).IsNotEmpty() && x.SecurityContext.Auth.AccessTokenGeneratedAt.EnsureUtc() <= DateTime.UtcNow && x.SecurityContext.Auth.AccessTokenExpiresAt.EnsureUtc() > DateTime.UtcNow - accessTokenAboutToExpireSpan, "Auth token missing, expired, about to expire or not yet active").Ref(out var chkRes))
-                    return chkRes.WithPayload(ctx.SecurityContext);
+                    return chkRes.DoNotLog().WithPayload(ctx.SecurityContext);
 
                 return ctx.SecurityContext;
             }
