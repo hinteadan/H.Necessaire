@@ -1,0 +1,94 @@
+﻿@using H.Necessaire.Runtime.UI.Security
+@inherits HRazorComponentBase
+
+<HModalBackDrop @ref="modal" Classes="cnt-t h-modal-dialog-pad" Styles="@($"color: {Branding.TextColor.ToCssRGBA()};")" OnClosed="async () => { loginForm = null; userForm = null; modal = null; await OnClosed.InvokeAsync(); }">
+    @{
+        RenderFragment Widget(string title, string iconName, RenderFragment content) => @<HWidget Header="@title.Render()" IconName="@iconName" ClassesForContent="h-modal-dialog-sizing flex h-pad">@content</HWidget>;
+    }
+    @if (IsBusy)
+    {
+        @Widget(
+            "Loading...",
+            "fa-spinner h-anmt-spin",
+            @<HBusyIndicator />
+        )
+    }
+    else if (authInfo?.IsAuthenticated != true)
+    {
+        @Widget(
+            "Login",
+            "fa-fingerprint",
+            @<HLoginForm @ref="loginForm" OnCancel="HandleLoginCancel" OnLoginSubmit="HandleLogin" OnFormResultClosed="async loginResult => { if (loginResult) { await modal.ForceClose(); } loginForm.Enable(); }" />
+        )
+    }
+    else
+    {
+        @Widget(
+            "User Details & Options",
+            "fa-user",
+            @<HUserViewForm @ref="userForm" IsCancelOptionEnabled="true" IsLogOutOptionEnabled="true" OnCancel="HandleUserViewCancel" OnLoggedOut="HandleUserViewLoggedOut" />
+        )
+    }
+</HModalBackDrop>
+
+@code {
+    [Parameter] public EventCallback OnClosed { get; set; }
+
+    HModalBackDrop modal = null;
+    HLoginForm loginForm = null;
+    HUserViewForm userForm = null;
+    HUIAuthInfo authInfo = null;
+    ImAnHUISecurityUseCase securityUseCase;
+    protected override void ReferAfterRenderSpecificDependencies()
+    {
+        base.ReferAfterRenderSpecificDependencies();
+        securityUseCase = Get<ImAnHUISecurityUseCase>();
+    }
+    IDisposable initializeBusyScope = null;
+    protected override async Task Initialize()
+    {
+        await base.Initialize();
+
+        initializeBusyScope = BusyScope(false, true);
+    }
+    protected override async Task InitializeUI()
+    {
+        await base.InitializeUI();
+
+        authInfo = (await securityUseCase.VerifyExistingAuthIfAny().Return()) ?? HUIAuthInfo.NotAuthenticated();
+
+        initializeBusyScope.Dispose();
+    }
+
+    async Task HandleLogin(LoginCommand loginCommand)
+    {
+        await loginForm.DismissFormResult();
+
+        loginForm.Disable();
+
+        (await securityUseCase.AuthWithCredentials(loginCommand.Username, loginCommand.Password)).Ref(out var loginResult);
+
+        await loginForm.ShowFormResult(loginResult);
+    }
+
+    async Task HandleLoginCancel()
+    {
+        loginForm.Disable();
+
+        await modal.ForceClose();
+    }
+
+    async Task HandleUserViewLoggedOut()
+    {
+        userForm.Disable();
+
+        await modal.ForceClose();
+    }
+
+    async Task HandleUserViewCancel()
+    {
+        userForm.Disable();
+
+        await modal.ForceClose();
+    }
+}

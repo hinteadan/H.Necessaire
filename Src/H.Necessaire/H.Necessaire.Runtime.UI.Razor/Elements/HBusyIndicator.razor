@@ -1,21 +1,29 @@
 ﻿@inherits Abstracts.HRazorComponentBase
 
-<div class="h-necessaire @nameof(HBusyIndicator) @Classes" style="@Styles">
+<div class="h-necessaire @nameof(HBusyIndicator) flex-node cnt-c itm-c @Classes" style="@Styles">
     @if (ChildContent != null)
     {
         @ChildContent
     }
-    else if(!Label.IsEmpty())
+    else if(Label.IsNotEmpty())
     {
-        <em>@Label</em>
+        <div class="flex-node-h cnt-c itm-c">
+            <div class="flex cnt-c itm-c h-mrg-r">
+                <HFontIcon Color="@(Color ?? Branding.InformationColor)" IconName="fa-spinner h-anmt-spin" />
+            </div>
+            <div class="flex cnt-c itm-c" style="color: @((Color ?? Branding.InformationColor).ToCssRGBA());">
+                @Label
+            </div>
+        </div>
     }
     else
     {
-        <em>Loading, please wait...</em>
+        <HFontIcon Color="@(Color ?? Branding.InformationColor)" IconName="fa-spinner h-anmt-spin" />
     }
 </div>
 
 @code {
+    [Parameter] public ColorInfo Color { get; set; }
     [Parameter] public RenderFragment ChildContent { get; set; }
     [Parameter] public string Label { get; set; }
 }

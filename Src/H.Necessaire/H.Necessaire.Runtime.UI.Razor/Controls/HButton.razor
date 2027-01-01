@@ -1,7 +1,7 @@
 ﻿@using H.Necessaire.Runtime.UI.Razor.Abstracts
 @inherits HRazorComponentBase
 
-<button type="@Type" class="h-necessaire @nameof(HButton) h-btn @GetCssClassForRole() h-crs-point @((IsDisabled || IsBusy) ? "dsbl" : null) @Classes" style="@Styles" data-action-tag="@ActionTag" @onclick=TriggerClick disabled="@((IsDisabled || IsBusy) ? "disabled" : null)">
+<button type="@Type" class="h-necessaire @nameof(HButton) h-btn @GetCssClassForRole() h-crs-point @(IsDisabledOrBusy ? "dsbl" : null) @Classes" style="@Styles" data-action-tag="@ActionTag" @onclick=TriggerClick disabled="@(IsDisabledOrBusy ? "disabled" : null)">
     @ChildContent
 </button>
 
@@ -11,11 +11,10 @@
     [Parameter] public EventCallback OnClick { get; set; }
     [Parameter] public UIRole Role { get; set; } = UIRole.Unspecified;
     [Parameter] public string Type { get; set; } = "button";
-    [Parameter] public bool IsDisabled { get; set; } = false;
 
     async Task TriggerClick()
     {
-        if (IsDisabled || IsBusy)
+        if (IsDisabledOrBusy)
             return;
 
         using var _s = BusyScope();

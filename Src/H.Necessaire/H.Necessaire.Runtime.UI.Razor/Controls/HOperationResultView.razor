@@ -1,0 +1,228 @@
+﻿@inherits HRazorComponentBase
+
+@if (!isClosed)
+{
+    <div class="h-necessaire @nameof(HOperationResultView) flex-node h-anmt-fade-in @(isFadingOut ? "h-anmt-fade-out" : "") @Classes" style="color: @Branding.LightTextColor.ToCssRGBA(); border: solid @(SizingUnit)px @colorCSS; border-radius: @(SizingUnit / 2)px; @(isClosed ? "display: none;" : "") @Styles">
+        <div class="flex-node">
+            <div class="@nameof(HOperationResultView)-Header h-pad flex-h itm-c h-pad-dn" style="background-color: @colorCSS;">
+                <div class="@nameof(HOperationResultView)-Header-Icon flex itm-c cnt-c">
+                    <HFontIcon Color="@Branding.LightTextColor" IconName="@iconName" />
+                </div>
+                <div class="@nameof(HOperationResultView)-Header-Message h-mrg-l flex-node cnt-c h-txt wrp">
+                    @mainMessage
+                </div>
+            </div>
+
+            @if (hasAnyAdditionalDetails)
+            {
+                <div class="@nameof(HOperationResultView)-Details flex">
+                    @if (!additionalReasons.IsEmpty())
+                    {
+                        <div class="@nameof(HOperationResultView)-Details-AdditionalReasons flex-node h-pad h-pad-dn" style="background-color: @colorCSS;">
+                            @foreach (string reason in additionalReasons)
+                            {
+                                <div class="h-pad h-txt small wrp">
+                                    @reason
+                                </div>
+                            }
+                        </div>
+                    }
+                    @if (!Result.Warnings.IsEmpty())
+                    {
+                        <div class="@nameof(HOperationResultView)-Details-Warnings flex-node h-pad h-pad-dn" style="background-color: @(!IsSoften ? Branding.WarningColor.ToCssRGBA() : Branding.WarningColor.WithOpacity(.6f).ToCssRGBA()); color: @Branding.TextColor.ToCssRGBA();">
+                            <div class="h-pad flex-h itm-c h-txt small" style="color: @Branding.Colors.Primary.Darker(3).ToCssRGBA();">
+                                <div class="flex itm-c cnt-c">
+                                    <HFontIcon Color="@Branding.Colors.Primary.Darker(3)" IconName="fa-triangle-exclamation" />
+                                </div>
+                                <div class="h-mrg-l flex-node cnt-c h-txt wrp">
+                                    @(Result.Warnings.Length == 1 ? "Warning" : "Warnings")
+                                </div>
+                            </div>
+                            @foreach (string warning in Result.Warnings)
+                            {
+                                <div class="h-pad h-txt small wrp">
+                                    @warning
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+
+            <div class="flex h-pad-up" style="background-color: @colorCSS;">
+                <HButton OnClick="FadeOut" Classes="@($"flex h-pad")">
+                    OK, got it
+                </HButton>
+            </div>
+
+            @if (IsAutoCloseEnabled)
+            {
+                <div class="flex h-pad-up" style="background-color: @colorCSS;">
+                    <HTimedProgressIndicator Classes="@($"flex")" MaxWaitingTime="AutoCloseTime" />
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public TaggedValue<OperationResult> OperationResult { get; set; }
+    [Parameter] public string SuccessMessage { get; set; }
+    [Parameter] public string SuccessWithWarningMessage { get; set; }
+    [Parameter] public string FailureMessage { get; set; }
+    [Parameter] public EventCallback OnClosed { get; set; }
+    [Parameter] public TimeSpan AutoCloseTime { get; set; } = TimeSpan.FromSeconds(7);
+    [Parameter] public bool IsAutoCloseEnabled { get; set; } = false;
+    [Parameter] public bool IsSoften { get; set; } = false;
+    string OperationName => OperationResult?.Name;
+    OperationResult Result => OperationResult?.Value;
+
+    ColorInfo color;
+    string colorCSS;
+    string[] additionalReasons;
+    string iconName;
+    string mainMessage;
+    bool hasAnyAdditionalDetails = false;
+    CancellationTokenSource autoCloseCTS;
+    protected override void ReferDependencies()
+    {
+        base.ReferDependencies();
+        autoCloseCTS = CancellationTokenSource.CreateLinkedTokenSource(Get<ImACancellationManager>().Token);
+
+    }
+    protected override async Task Initialize()
+    {
+        await base.Initialize();
+        color = GetColor();
+        colorCSS = color.ToCssRGBA();
+        additionalReasons = GetAdditionalReasonsIfAny();
+        iconName = GetIconName();
+        mainMessage = GetMainMessage();
+        hasAnyAdditionalDetails = !additionalReasons.IsEmpty() || !(Result?.Warnings).IsEmpty();
+
+        AutoCloseIfNecessary().DontWait();
+    }
+    public override void Dispose()
+    {
+        HSafe.Run(() => autoCloseCTS?.Cancel());
+        HSafe.Run(() => autoCloseCTS?.Dispose());
+        base.Dispose();
+    }
+
+    async Task AutoCloseIfNecessary()
+    {
+        if (!IsAutoCloseEnabled || AutoCloseTime == Timeout.InfiniteTimeSpan)
+            return;
+
+        await HSafe.Run(async () => await Task.Delay(AutoCloseTime, autoCloseCTS.Token));
+        if (autoCloseCTS.IsCancellationRequested)
+            return;
+
+        await FadeOut();
+    }
+
+    volatile bool isFadingOut = false;
+    bool isClosed = false;
+    public async Task FadeOut()
+    {
+        if (isFadingOut) return;
+
+        await HSafe.Run(async () => await autoCloseCTS.CancelAsync());
+
+        isFadingOut = true;
+#pragma warning disable BL0012
+        StateHasChanged();
+#pragma warning restore BL0012
+        await Task.Delay(TimeSpan.FromSeconds(.2));
+        isClosed = true;
+#pragma warning disable BL0012
+        StateHasChanged();
+#pragma warning restore BL0012
+        await OnClosed.InvokeAsync();
+    }
+
+    ColorInfo GetColor()
+    {
+        if (Result is null)
+            return !IsSoften ? Branding.MuteColor : Branding.MuteColor.WithOpacity(.3f);
+
+        if (Result.IsSuccessful)
+            return !IsSoften ? Branding.SuccessColor : Branding.SuccessColor.WithOpacity(.6f);
+
+        return !IsSoften ? Branding.DangerColor : Branding.DangerColor.WithOpacity(.6f);
+    }
+
+    string[] GetAdditionalReasonsIfAny()
+    {
+        if (Result is null)
+            return null;
+
+        string[] additionalReasons = null;
+        if (Result.HasReasonsToDisplay() && Result.ReasonsToDisplay.Length > 1)
+            additionalReasons = Result.ReasonsToDisplay.Jump(1).ToNonEmptyArray();
+
+        return additionalReasons;
+    }
+
+    string GetIconName()
+    {
+        if (Result is null)
+            return "fa-border-none";
+
+        if (Result.IsSuccessful)
+            return Result.HasWarnings() ? "fa-circle-exclamation" : "fa-circle-check";
+
+        return "fa-circle-xmark";
+    }
+
+    string GetMainMessage()
+    {
+        if (Result is null)
+            return "No result";
+
+        return Result.IsSuccessful ? GetSuccessfulMessage() : GetFailureMessage();
+    }
+
+    string GetSuccessfulMessage()
+    {
+        if (Result is null)
+            return null;
+
+        if (!Result.IsSuccessful)
+            return null;
+
+        if (Result.HasWarnings() && SuccessWithWarningMessage.IsNotEmpty())
+            return SuccessWithWarningMessage;
+
+        if (!Result.HasWarnings() && SuccessMessage.IsNotEmpty())
+            return SuccessMessage;
+
+        if (Result.HasReasonsToDisplay())
+            return Result.ReasonsToDisplay.First();
+
+        if (OperationName.IsEmpty())
+            return !Result.HasWarnings() ? "Successfully completed" : "Successfully completed with some warnings";
+
+        return !Result.HasWarnings() ? $"Successfully completed {OperationName}" : $"Successfully completed {OperationName} with some warnings";
+    }
+
+    string GetFailureMessage()
+    {
+        if (OperationResult?.Value is null)
+            return null;
+
+        if (OperationResult.Value.IsSuccessful)
+            return null;
+
+        if (FailureMessage.IsNotEmpty())
+            return FailureMessage;
+
+        if (OperationResult.Value.HasReasonsToDisplay())
+            return OperationResult.Value.ReasonsToDisplay.First();
+
+        if (OperationResult.Name.IsEmpty())
+            return "Failed to complete";
+
+        return $"Failed to complete {OperationResult.Name}";
+    }
+}

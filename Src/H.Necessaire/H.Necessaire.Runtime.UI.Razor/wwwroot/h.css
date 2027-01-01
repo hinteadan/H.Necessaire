@@ -59,11 +59,11 @@ html, body {
     justify-content: center;
 }
 
-.cnt-l {
+.cnt-l, .cnt-t {
     justify-content: start;
 }
 
-.cnt-r {
+.cnt-r, .cnt-b {
     justify-content: end;
 }
 
@@ -71,11 +71,11 @@ html, body {
     align-items: center;
 }
 
-.itm-l {
+.itm-l, .itm-t {
     align-items: start;
 }
 
-.itm-r {
+.itm-r, .itm-b {
     align-items: end;
 }
 
@@ -181,17 +181,6 @@ pre {
     min-height: 0px;
     box-shadow: 0 25.6px 57.6px 0 rgba(0,0,0,.22),0 4.8px 14.4px 0 rgba(0,0,0,.18);
     z-index: 2;
-}
-
-.h-modal-backdrop {
-    background-color: transparent;
-    position: fixed;
-    inset: 0;
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    backdrop-filter: blur(10px);
-    z-index: 1;
 }
 
 .h-modal-dialog-sizing {

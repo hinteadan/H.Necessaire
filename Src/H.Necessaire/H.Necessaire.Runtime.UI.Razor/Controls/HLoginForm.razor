@@ -1,27 +1,69 @@
 ﻿@inherits HRazorComponentBase
 
-<form class="h-necessaire @nameof(HLoginForm) flex-node @Classes" style="@Styles" @onsubmit="HandleSubmit">
-    <fieldset disabled="@(IsBusy ? "disabled" : null)" style="display: contents;">
+<form disabled="@(IsDisabledOrBusy ? "disabled" : null)" class="h-necessaire @nameof(HLoginForm) flex-node @Classes" style="@Styles" @onsubmit="HandleSubmit">
+    <div class="flex itm-c cnt-c h-pad h-mrg">
+        <HUserAvatar AvatarSize="@($"{SizingUnit * 4}px")" />
+    </div>
+    <fieldset disabled="@(IsDisabledOrBusy ? "disabled" : null)" style="display: contents;">
         <HLabeledContent Label=@("Username or Email".Render())>
-            <HTextInput IsFocusedOnLoad="true" Placeholder="Username or Email" Value="@user" OnValueChanged="x => user = x" />
+            <HTextInput IsDisabled="@IsDisabledOrBusy" IsFocusedOnLoad="true" Placeholder="Username or Email" Value="@state.Username" OnValueChanged="x => state.Username = x" Validator="x => x.ChkNotEmpty().AsTask()" />
         </HLabeledContent>
         <HLabeledContent Label=@("Password".Render())>
-            <HPasswordInput Placeholder="Password" Value="@pass" OnValueChanged="x => pass = x" />
+            <HPasswordInput IsDisabled="@IsDisabledOrBusy" Placeholder="Password" Value="@state.Password" OnValueChanged="x => state.Password = x" Validator="x => x.ChkNotEmpty().AsTask()" />
         </HLabeledContent>
-        <HButton IsDisabled="@IsBusy" Type="submit" Role="UIRole.Success">Login</HButton>
+        <HButton IsDisabled="@IsDisabledOrBusy" Type="submit" Role="UIRole.Success" Classes="h-mrg-up">Login</HButton>
+        <HButton IsDisabled="@IsDisabledOrBusy" OnClick="Cancel" Classes="h-mrg-up h-txt small">Cancel</HButton>
     </fieldset>
+    @if (formResult is not null)
+    {
+        <HOperationResultView @ref="formResultView" IsAutoCloseEnabled="true" IsSoften="isFormResultSoft" OperationResult="formResult" Classes="h-mrg-up" OnClosed="async () => { isFormResultSoft = isFormResultSoftByDefault; var res = formResult; formResult = null; formResultView = null; IsDisabled = false; await OnFormResultClosed.InvokeAsync(res); }" />
+    }
 </form>
 
 @code {
     [Parameter] public EventCallback<LoginCommand> OnLoginSubmit { get; set; }
-    string user = null;
-    string pass = null;
+    [Parameter] public EventCallback OnCancel { get; set; }
+    [Parameter] public EventCallback<OperationResult> OnFormResultClosed { get; set; }
+    HUILoginFormState state = new();
+    OperationResult formResult = null;
+    HOperationResultView formResultView = null;
+    const bool isFormResultSoftByDefault = true;
+    bool isFormResultSoft = isFormResultSoftByDefault;
+    public async Task DismissFormResult()
+    {
+        if (formResultView is null)
+            return;
+
+        await formResultView.FadeOut();
+    }
+
+    public Task ShowFormResult(OperationResult operationResult, bool isSoft = false, bool isStateChangedNotified = true)
+    {
+        isFormResultSoft = isSoft;
+
+        formResult = operationResult;
+
+        if (isStateChangedNotified)
+            StateHasChanged();
+
+        return Task.CompletedTask;
+    }
+
     async Task HandleSubmit()
     {
-        if (IsBusy) return;
+        if (IsDisabledOrBusy) return;
 
         using var _s = BusyScope();
 
-        await OnLoginSubmit.InvokeAsync(new LoginCommand { Username = user, Password = pass });
+        if (!(await state.Validate()).AndIf(x => !x, x => { formResult = x; IsDisabled = true; })) return;
+
+        await OnLoginSubmit.InvokeAsync(new LoginCommand { Username = state.Username, Password = state.Password });
+    }
+
+    async Task Cancel()
+    {
+        if (IsDisabledOrBusy) return;
+
+        await OnCancel.InvokeAsync();
     }
 }

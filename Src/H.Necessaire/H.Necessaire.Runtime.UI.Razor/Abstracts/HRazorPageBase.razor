@@ -9,12 +9,6 @@
     static readonly TimeSpan securityCheckInterval = TimeSpan.FromSeconds(30);
     HWasmPeriodicActionsRunner securityCheckPeriodicActionsRunner;
     ImAnHUISecurityUseCase securityUseCase;
-    protected override void OnInitialized()
-    {
-        base.OnInitialized();
-
-        App.DependencyRegistry.Register<ImACancellationManager>(() => App.DependencyRegistry.GetNewCancellationManager(pageDisposeCts.Token));
-    }
     protected override void ReferDependencies()
     {
         EnsurePageDependencies();
@@ -28,6 +22,7 @@
     }
     protected virtual void EnsurePageDependencies()
     {
+        App.DependencyRegistry.Register<ImACancellationManager>(() => App.DependencyRegistry.GetNewCancellationManager(pageDisposeCts.Token));
         externalPeriodicActionsRunner = new HWasmPeriodicActionsRunner(log, () => Task.CompletedTask.And(_ => StateHasChanged()), pageDisposeCts.Token);
         securityCheckPeriodicActionsRunner = new HWasmPeriodicActionsRunner(log, null, pageDisposeCts.Token);
     }

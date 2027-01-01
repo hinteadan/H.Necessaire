@@ -2,38 +2,53 @@
 @inherits HRazorComponentBase
 
 <div class="h-necessaire @nameof(HAuthInfo) flex-node cnt-c @Classes" style="color: @((Color ?? Branding.TextColor).ToCssRGBA()); @Styles">
-
+    @{
+        RenderFragment UserAvatar() 
+            => state?.IsAuthenticated != true 
+            ? @<HUserAvatar Classes="h-mrg-l" AvatarSize="@($"{Branding.SizingUnitInPixels * 3.5}px")" />
+            : @<HUserAvatar Classes="h-mrg-l" Email="@((state?.UserInfo?.Email).IfEmpty("unknown@example.com"))" AvatarSize="@($"{Branding.SizingUnitInPixels * 3.5}px")" />
+            ;
+    }
     @if (IsBusy)
     {
-        <div class="flex-node cnt-c itm-c">
-            <HFontIcon Color="@(Color ?? Branding.InformationColor)" IconName="fa-spinner h-anmt-spin" />
-        </div>
+        <HBusyIndicator Color="Color" />
     }
     else if (state?.IsAuthenticated != true)
     {
-        <div class="flex-node-h itm-c">
-            Not Auth (Login)
+        <div class="flex-node-h itm-c h-crs-point noselect opaque-on-hover" @onclick="TriggerLoginOrUserModal">
+            <div class="flex cnt-c h-mrg-l">
+                Login
+            </div>
+            <div class="flex cnt-c h-mrg-l">
+                <HFontIcon Color="Branding.LightTextColor" IconName="fa-fingerprint" />
+            </div>
+            @* @UserAvatar() *@
         </div>
     }
     else
     {
-        <div class="flex-node-h itm-c">
-            <div class="flex cnt-c">
+        <div class="flex-node-h itm-c h-crs-point noselect" @onclick="TriggerLoginOrUserModal">
+            <div class="flex cnt-c h-mrg-l">
                 <div class="h-txt small b">@((state?.UserInfo?.DisplayName).IfEmpty(state?.UserInfo?.Username).IfEmpty("Unknown User"))</div>
                 <div class="h-txt smaller">@((state?.UserInfo?.Email).IfEmpty(state?.UserInfo?.Username).IfEmpty("Unknown Email or username"))</div>
                 <div class="h-txt smaller">@((state?.UserInfo?.RoleDisplayLabel).IfEmpty("Unknown Role"))</div>
             </div>
-            <HUserAvatar Classes="h-mrg-l" Email="@((state?.UserInfo?.Email).IfEmpty("unknown@example.com"))" AvatarSize="@($"{Branding.SizingUnitInPixels * 3.5}px")" />
-            <div class="flex cnt-c h-mrg-l h-crs-point noselect opaque-on-hover" @onclick="TriggerLogOut">
+            @UserAvatar()
+            <div class="flex cnt-c h-mrg-l h-crs-point noselect opaque-on-hover" @onclick="TriggerLogOut" @onclick:stopPropagation="true">
                 <HFontIcon Color="Branding.LightTextColor" IconName="fa-power-off" />
             </div>
         </div>
     }
-
 </div>
+
+@if (showLoginAndUserModal)
+{
+    <HLoginAndUserInfoModal OnClosed="() => showLoginAndUserModal = false" />
+}
 
 @code {
     [Parameter] public ColorInfo Color { get; set; }
+    bool showLoginAndUserModal = false;
     HUIAuthInfo state = HUIAuthInfo.NotAuthenticated();
     ImAnHUISecurityUseCase securityUseCase;
     protected override void ReferAfterRenderSpecificDependencies()
@@ -68,13 +83,18 @@
 
     async Task OnAuthInfoChanged(object sender, HUIAuthInfoChangedEventArgs args)
     {
-        state = args.CurrentAuthInfo;
+        state = args.CurrentAuthInfo ?? HUIAuthInfo.NotAuthenticated();
         StateHasChanged();
+    }
+
+    async Task TriggerLoginOrUserModal()
+    {
+        showLoginAndUserModal = true;
     }
 
     async Task TriggerLogOut()
     {
-        if (IsBusy) return;
+        if (IsDisabledOrBusy) return;
 
         if (!(await HUserFeedback.Confirm("Are you sure you want to log out?", "Logout?", "fa-power-off")))
             return;

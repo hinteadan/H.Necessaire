@@ -1,7 +1,7 @@
 ﻿@inherits HInputBase<string>
 
 <HInputWrap Classes="@($"{nameof(HTextInput)} {Classes}")" Styles="@Styles" IsClearValueOptionEnabled="@IsClearValueOptionEnabled" WrappedInput="this">
-    <input @ref="inputRef" type="text" minlength="@MinLength" maxlength="@MaxLength" placeholder="@Placeholder" value="@Value" @oninput="HandleInputValueChange" />
+    <input disabled="@(IsDisabledOrBusy ? "disabled" : null)" @ref="inputRef" type="text" minlength="@MinLength" maxlength="@MaxLength" placeholder="@Placeholder" value="@Value" @oninput="HandleInputValueChange" @onfocus="TriggerValueValidation" @onblur="TriggerValueValidation" />
 </HInputWrap>
 
 @code {

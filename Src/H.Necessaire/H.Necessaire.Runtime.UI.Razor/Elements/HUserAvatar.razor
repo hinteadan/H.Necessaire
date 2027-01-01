@@ -1,7 +1,16 @@
 ﻿@inherits HRazorComponentBase
 
 <div class="h-necessaire @nameof(HUserAvatar) flex-node cnt-c itm-c @Classes" style="@Styles">
-    <HImage Url="@gravatarUrl" Width="@AvatarSize" Height="@AvatarSize" Classes="@($"{(AvatarSize.IsEmpty() ? "flex-node" : "")}")" Styles="@("border-radius: 50%; background-size: cover;")" />
+    @if (Email.IsNotEmpty())
+    {
+        <HImage Url="@gravatarUrl" Width="@AvatarSize" Height="@AvatarSize" Classes="@($"{(AvatarSize.IsEmpty() ? "flex-node" : "")}")" Styles="@("border-radius: 50%; background-size: cover;")" />
+    }
+    else
+    {
+        <div class="@($"{(AvatarSize.IsEmpty() ? "flex-node" : "flex")}") itm-c cnt-c" style="background-color: @Branding.InformationColor.ToCssRGBA(); @AvatarSize.MorphIfNotEmpty(x => $"width: {x}; height: {x};") border-radius: 50%; background-size: cover;">
+            <HFontIcon Classes="h-txt large" IconName="fa-user" Color="Branding.BackgroundColor" />
+        </div>
+    }
 </div>
 
 @code {
@@ -40,7 +49,7 @@
 
     async Task<string> CalculateGravatarEmailHash(string emailAddress)
     {
-        if (string.IsNullOrWhiteSpace(emailAddress))
+        if (emailAddress.IsEmpty())
             return null;
 
         return (await md5Hasher.Hash(emailAddress.Trim().ToLower()))?.Hash?.ToLower();

@@ -1,8 +1,12 @@
 ﻿@inherits HRazorComponentBase
 
-<div class="h-necessaire @nameof(HInputWrap) h-input flex-h @Classes" style="@Styles">
-    <div class="flex-node">
+<div class="h-necessaire @nameof(HInputWrap) h-input flex-h @(IsDisabledOrBusy ? "dsbl" : "") @Classes" style="@Styles">
+    <div class="flex-node" style="@(!HasValidation ? "" : "position: relative;")">
         @ChildContent
+        @if (HasValidation)
+        {
+            <div class="@nameof(HInputWrap)-Validation-Indicator-Chrome input-mrg input-brd round-br round-tl input-valid-indicator @GetValidationIndicatorClass()" style="position: absolute; left: 0px; top: 0px; width: @(SizingUnit * 2)px; height: @(SizingUnit / 4)px;"></div>
+        }
     </div>
     @if (IsClearValueOptionEnabled && !IsValueCleared())
     {

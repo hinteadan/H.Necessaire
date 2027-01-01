@@ -67,10 +67,10 @@ namespace H.Necessaire.Runtime.UI.Security.Concrete
             OperationResult<HUIAuthInfo> result = "Not yet started";
 
             if (!(await securityUseCase.Login(new LoginCommand { Username = username, Password = password }).LogError(log, "securityUseCase.Login(LoginCommand)")).Ref(out var loginRes, out var loginSecurityContext))
-                result = loginRes.WithPayload(HUIAuthInfo.NotAuthenticated());
+                result = loginRes.Display("Invalid Credentials").WithPayload(HUIAuthInfo.NotAuthenticated());
 
             else if (!(await uiSecurityContextSetter.UpdateCurrentSecurityContext(loginSecurityContext).LogError(log, "uiSecurityContextSetter.UpdateCurrentSecurityContext")).Ref(out var updRes))
-                result = updRes.WithPayload(HUIAuthInfo.NotAuthenticated());
+                result = updRes.Display("Cannot update the local security context").WithPayload(HUIAuthInfo.NotAuthenticated());
 
             else
             {
@@ -80,7 +80,7 @@ namespace H.Necessaire.Runtime.UI.Security.Concrete
 
             await HUIAuthInfo.RaiseOnAuthInfoChangedIfNecessary(result.Payload);
 
-            return result;
+            return result.AndIf(result, _ => result.Display("Successfully Logged On"));
         }
 
         static readonly TimeSpan accessTokenAboutToExpireDesiredSpan = TimeSpan.FromMinutes(2.5);

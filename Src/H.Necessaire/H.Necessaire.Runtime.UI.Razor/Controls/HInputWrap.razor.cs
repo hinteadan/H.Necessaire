@@ -12,5 +12,18 @@ namespace H.Necessaire.Runtime.UI.Razor.Controls
 
         bool IsValueCleared() => WrappedInput.IsValueCleared();
         Task HandleClearInputValue() => WrappedInput.HandleClearInputValue();
+        bool HasValidation => WrappedInput.HasValidation;
+        public OperationResult CurrentValueValidationResult => WrappedInput.CurrentValueValidationResult;
+
+        string GetValidationIndicatorClass()
+        {
+            if (CurrentValueValidationResult is null) return null;
+
+            if (CurrentValueValidationResult.IsSuccessful && !CurrentValueValidationResult.HasWarnings()) return "win";
+            if (CurrentValueValidationResult.IsSuccessful && CurrentValueValidationResult.HasWarnings()) return "warn";
+            if (!CurrentValueValidationResult.IsSuccessful) return "fail";
+
+            return null;
+        }
     }
 }

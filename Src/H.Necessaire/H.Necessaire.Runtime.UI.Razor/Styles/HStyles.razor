@@ -84,6 +84,30 @@
         margin: 0 @(SizingUnit / 2)px;
     }
 
+    .h-modal-backdrop {
+        background-color: @Branding.BackgroundColor.WithOpacity(.83f).ToCssRGBA();
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        backdrop-filter: blur(10px);
+        z-index: 1;
+    }
+
+        .h-modal-backdrop.h-modal-dialog-pad {
+            padding-top: 17vh;
+            padding-top: clamp(5vh, 17vh, 16rem);
+            padding-top: clamp(5svh, 17svh, 16rem);
+        }
+
+    @@media (max-height: 500px) {
+        .h-modal-backdrop.h-modal-dialog-pad {
+            margin-top: 5vh;
+            margin-top: 5svh;
+        }
+    }
+
     .h-brd-dn {
         border-bottom: solid 1px @Branding.PrimaryColorFaded.ToCssRGBA();
     }
@@ -111,6 +135,56 @@
         background-color: rgba(255, 255, 255, 0.83);
         margin: @(Branding.SizingUnitInPixels / 2)px 0px;
     }
+
+        input:disabled, select:disabled, textarea:disabled, button:disabled {
+            user-select: none;
+            -webkit-user-select: none; /* Safari */
+            pointer-events: none; /* no clicks, drags or hover */
+        }
+
+    .input-mrg {
+        margin: @(Branding.SizingUnitInPixels / 2)px 0px;
+    }
+
+    .input-brd {
+        /* border: solid 0px rgba(0, 0, 0, 0.45); */
+    }
+
+        .input-brd.round-all {
+            border-radius: @(Branding.SizingUnitInPixels / 5)px;
+        }
+
+        .input-brd.round-tl {
+            border-top-left-radius: @(Branding.SizingUnitInPixels / 5)px;
+        }
+
+        .input-brd.round-tr {
+            border-top-right-radius: @(Branding.SizingUnitInPixels / 5)px;
+        }
+
+        .input-brd.round-br {
+            border-bottom-right-radius: @(Branding.SizingUnitInPixels / 5)px;
+        }
+
+        .input-brd.round-bl {
+            border-bottom-left-radius: @(Branding.SizingUnitInPixels / 5)px;
+        }
+
+    .input-valid-indicator {
+        background-color: @(Branding.MuteColor.ToCssRGBA());
+    }
+
+        .input-valid-indicator.win, .input-valid-indicator.success {
+            background-color: @(Branding.SuccessColor.ToCssRGBA());
+        }
+
+        .input-valid-indicator.fail, .input-valid-indicator.error {
+            background-color: @(Branding.DangerColor.ToCssRGBA());
+        }
+
+        .input-valid-indicator.warn, .input-valid-indicator.warning {
+            background-color: @(Branding.WarningColor.ToCssRGBA());
+        }
 
     button {
         margin: 0px;

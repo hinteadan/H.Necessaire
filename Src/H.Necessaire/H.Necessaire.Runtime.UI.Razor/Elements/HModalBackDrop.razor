@@ -51,6 +51,8 @@
     volatile bool isClosing = false;
     async Task Close()
     {
+        if (isClosing) return;
+
         isClosing = true;
         StateHasChanged();
 

@@ -1,0 +1,94 @@
+﻿@using H.Necessaire.Runtime.UI.Security
+@inherits HRazorComponentBase
+
+<div class="h-necessaire @nameof(HUserViewForm) flex-node @Classes" style="@Styles">
+    @{
+        RenderFragment Row(RenderFragment content) => @<div class="flex itm-c cnt-c h-pad h-mrg">@content</div>;
+        RenderFragment UserAvatar(string email = null) => @<HUserAvatar Email="@email" AvatarSize="@($"{SizingUnit * 6}px")" />;
+        RenderFragment CancelOptionIfEnabled() => !IsCancelOptionEnabled ? null as RenderFragment : @<HButton IsDisabled="IsDisabledOrBusy" OnClick="TriggerCancel" Classes="h-mrg-up h-txt small">Cancel</HButton>;
+    }
+    @if (IsBusy)
+    {
+        <HBusyIndicator />
+    }
+    else if (state?.AuthInfo?.IsAuthenticated != true)
+    {
+        @Row(UserAvatar())
+        @Row(@<div class="h-txt info large">Nobody is currenly logged in</div>)
+        @CancelOptionIfEnabled()
+    }
+    else
+    {
+        @Row(UserAvatar((state?.AuthInfo?.UserInfo?.Email).IfEmpty("unknown@example.com")))
+        @Row(@<div class="h-txt large b">@((state.AuthInfo.UserInfo?.DisplayName).IfEmpty(state.AuthInfo.UserInfo?.Username).IfEmpty("Unknown User"))</div>)
+        @Row(@<div>@((state.AuthInfo.UserInfo?.Email).IfEmpty(state.AuthInfo.UserInfo?.Username).IfEmpty("Unknown Email or username"))</div>)
+        @Row(@<div>@((state.AuthInfo.UserInfo?.RoleDisplayLabel).IfEmpty("Unknown Role"))</div>)
+
+        @if (IsLogOutOptionEnabled)
+        {
+            <HButton IsDisabled="@IsDisabledOrBusy" Role="UIRole.Warning" Classes="h-mrg-up" OnClick="TriggerLogOut">Log Out</HButton>
+        }
+        @CancelOptionIfEnabled()
+    }
+</div>
+
+@code {
+    [Parameter] public EventCallback OnLoggedOut { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+    [Parameter] public bool IsLogOutOptionEnabled { get; set; } = true;
+    [Parameter] public bool IsCancelOptionEnabled { get; set; } = false;
+    HUIUserViewState state = new();
+    ImAnHUISecurityUseCase securityUseCase;
+    protected override void ReferAfterRenderSpecificDependencies()
+    {
+        base.ReferAfterRenderSpecificDependencies();
+        securityUseCase = Get<ImAnHUISecurityUseCase>();
+    }
+    IDisposable initializeBusyScope = null;
+    protected override async Task Initialize()
+    {
+        await base.Initialize();
+
+        initializeBusyScope = BusyScope(false, true);
+    }
+    protected override async Task InitializeUI()
+    {
+        await base.InitializeUI();
+
+        state.AuthInfo = (await securityUseCase.VerifyExistingAuthIfAny().Return()) ?? HUIAuthInfo.NotAuthenticated();
+
+        initializeBusyScope.Dispose();
+
+        HUIAuthInfo.OnAuthInfoChanged += OnAuthInfoChanged;
+    }
+    public override void Dispose()
+    {
+        HUIAuthInfo.OnAuthInfoChanged -= OnAuthInfoChanged;
+    }
+    async Task OnAuthInfoChanged(object sender, HUIAuthInfoChangedEventArgs args)
+    {
+        state.AuthInfo = args.CurrentAuthInfo ?? HUIAuthInfo.NotAuthenticated();
+        StateHasChanged();
+    }
+
+    async Task TriggerLogOut()
+    {
+        if (IsDisabledOrBusy) return;
+
+        if (!(await HUserFeedback.Confirm("Are you sure you want to log out?", "Logout?", "fa-power-off")))
+            return;
+
+        using var _s = BusyScope();
+
+        await securityUseCase.ClearAnyExistingAuth().LogError(log, "securityUseCase.ClearAnyExistingAuth");
+
+        await OnLoggedOut.InvokeAsync();
+    }
+
+    async Task TriggerCancel()
+    {
+        if (IsDisabledOrBusy) return;
+
+        await OnCancel.InvokeAsync();
+    }
+}

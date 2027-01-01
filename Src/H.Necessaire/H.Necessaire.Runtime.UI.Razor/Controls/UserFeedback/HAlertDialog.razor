@@ -1,6 +1,6 @@
 ﻿@inherits HRazorComponentBase
 
-<HModalBackDrop OnClosed="OnClosed" @ref="modalBackDrop">
+<HModalBackDrop OnClosed="OnClosed" @ref="modalBackDrop" Styles="z-index: 999;">
     <HWidget Header="Title" IconName="@IconName">
         <div class="h-modal-dialog-sizing flex @Classes" style="@Styles">
             <div class="flex-node cnt-c itm-c h-pad" style="overflow: auto;">
