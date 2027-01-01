@@ -19,8 +19,8 @@
     <dependencies>
       <dependency id="H.Necessaire" version="4.1.5" />
       <dependency id="H.Necessaire.Runtime" version="4.1.5" />
-      <dependency id="Spectre.Console" version="0.57.2" />
-      <dependency id="Spectre.Console.Json" version="0.57.2" />
+      <dependency id="Spectre.Console" version="0.58.0" />
+      <dependency id="Spectre.Console.Json" version="0.58.0" />
       <dependency id="System.Text.Json" version="11.0.1" />
     </dependencies>
   </metadata>
