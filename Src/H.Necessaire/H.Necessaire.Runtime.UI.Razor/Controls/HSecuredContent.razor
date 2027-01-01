@@ -22,7 +22,7 @@
     }
     else if (!HasPermission())
     {
-        @if (ContentForNotAuthorized is not null) @ContentForNotAuthorized
+        @if (ContentForNotAuthorized is not null) @ContentForNotAuthorized(securityContext)
         else
         {
             <div class="flex-node cnt-c itm-c">
@@ -36,7 +36,7 @@
     }
     else
     {
-        @ChildContent
+        @ChildContent?.Invoke(securityContext)
     }
 </div>
 
@@ -46,9 +46,9 @@
 }
 
 @code {
-    [Parameter] public RenderFragment ChildContent { get; set; }
     [Parameter] public RenderFragment ContentForNotAuthenticated { get; set; }
-    [Parameter] public RenderFragment ContentForNotAuthorized { get; set; }
+    [Parameter] public RenderFragment<SecurityContext> ContentForNotAuthorized { get; set; }
+    [Parameter] public RenderFragment<SecurityContext> ChildContent { get; set; }
     [Parameter] public PermissionClaim[] RequiredPermissions { get; set; }
     bool showLoginAndUserModal = false;
     SecurityContext securityContext = null;
