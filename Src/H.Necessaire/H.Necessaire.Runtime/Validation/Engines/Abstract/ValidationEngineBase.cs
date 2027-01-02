@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Linq;
-using System.Net.Mail;
 using System.Threading.Tasks;
 
 namespace H.Necessaire.Runtime.Validation.Engines.Abstract
@@ -8,19 +7,25 @@ namespace H.Necessaire.Runtime.Validation.Engines.Abstract
     public abstract class ValidationEngineBase<TEntity> : ImAValidationEngine<TEntity>
     {
         #region Construct
-        const string defaultGlobalReasonForMultipleFailedOperations = "There are multiple failure reasons; see comments for details.";
+        protected const string defaultGlobalReasonForMultipleFailedOperations = "There are multiple failure reasons; see comments for details.";
         protected virtual Func<TEntity, Task<OperationResult>>[] CustomRules { get; }
 
+        protected ValidationEngineBase() { }
+        protected ValidationEngineBase(params Func<TEntity, Task<OperationResult>>[] customRules) : this()
+        {
+            CustomRules = customRules;
+        }
         #endregion
 
-        public async Task<OperationResult<TEntity>> ValidateEntity(TEntity entity, string globalReasonIfNecesarry = null)
+        public virtual async Task<OperationResult<TEntity>> ValidateEntity(TEntity entity, string globalReasonIfNecesarry = null)
         {
             if (entity == null)
-                return OperationResult.Fail($"{typeof(TEntity).Name} cannot be null").WithPayload(entity);
+                return OperationResult.Fail($"{typeof(TEntity).Name} cannot be null").Display($"{typeof(TEntity).Name} is not specified at all").WithPayload(entity);
 
             OperationResult result = OperationResult.Win();
 
-            if (CustomRules?.Any() ?? false)
+            if (!CustomRules.IsEmpty())
+            {
                 result
                     = (await Task.WhenAll(
                         CustomRules.Select(
@@ -28,7 +33,8 @@ namespace H.Necessaire.Runtime.Validation.Engines.Abstract
                         )
                         .ToArray()
                     ))
-                    .Merge(globalReasonIfNecesarry.IsEmpty() ? defaultGlobalReasonForMultipleFailedOperations : globalReasonIfNecesarry);
+                    .Merge(globalReasonIfNecesarry.IfEmpty(defaultGlobalReasonForMultipleFailedOperations));
+            }
 
             return result.WithPayload(entity);
         }
@@ -45,13 +51,7 @@ namespace H.Necessaire.Runtime.Validation.Engines.Abstract
         }
 
         protected Task<OperationResult> ValidateEmailAddressFormat(string name, string value)
-        {
-            OperationResult result = OperationResult.Win();
-
-            new Action(() => new MailAddress(value)).TryOrFailWithGrace(onFail: x => result = OperationResult.Fail(x, $"{name} is invalid"));
-
-            return result.AsTask();
-        }
+            => value.ChkEmailAddressFormat($"{name} email address is invalid").AsTask<OperationResult>();
 
         private static async Task<OperationResult> InvokeCustomRule(Func<TEntity, Task<OperationResult>> rule, TEntity entity)
         {

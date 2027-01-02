@@ -25,6 +25,7 @@ namespace H.Necessaire.Runtime.Security
 
             dependencyRegistry
                 .Register<ImASecurityManager>(() => new SecurityManager())
+                .Register<ImASecurityRolesAndPermissionsManager>(() => new SecurityRolesAndPermissionsManager())
                 .Register<ImAUserIdentityManager>(() => new UserIdentityManager())
                 ;
         }
