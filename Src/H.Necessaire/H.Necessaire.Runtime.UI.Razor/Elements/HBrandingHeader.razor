@@ -1,11 +1,10 @@
 ﻿@inherits Abstracts.HRazorComponentBase
 
-<div class="h-necessaire @nameof(HBrandingHeader) @Classes" style="
+<div class="h-necessaire @nameof(HBrandingHeader) h-top-menu-shadow @Classes" style="
 height: @(SizingUnit * 5)px;
 overflow: hidden;
 display: flex;
 background-color: @Branding.PrimaryColorTranslucent.ToCssRGBA();
-box-shadow: 0 3.2px 7.2px 0 rgba(0,0,0,.132),0 .6px 1.8px 0 rgba(0,0,0,.108);
 color: @Branding.LightTextColor.ToCssRGBA();
 @Styles
 ">
