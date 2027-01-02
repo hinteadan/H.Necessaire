@@ -117,13 +117,18 @@
     }
 
     a:link, a:visited, a:hover, a:active, a:focus {
-        color: inherit;
         cursor: pointer;
-        text-decoration: underline;
+        color: @Branding.PrimaryColor.ToCssRGBA();
+        text-decoration: none;
     }
 
     a:focus, a:hover {
         opacity: 0.8;
+    }
+
+    a:active, a.active {
+        font-weight: bold;
+        text-decoration: underline;
     }
 
     input, select, textarea, button {
